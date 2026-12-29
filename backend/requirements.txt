@@ -7,3 +7,4 @@ pydantic-settings>=2.2,<3.0
 PyJWT>=2.8,<3.0
 bcrypt>=4.1,<6.0
 python-multipart>=0.0.9
+openpyxl>=3.1,<4.0

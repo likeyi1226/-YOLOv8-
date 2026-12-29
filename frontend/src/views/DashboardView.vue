@@ -5,8 +5,10 @@ import {
   Bell,
   Calendar,
   Coin,
+  DataAnalysis,
   Document,
   DocumentChecked,
+  Download,
   OfficeBuilding,
   Setting,
   User,
@@ -118,6 +120,20 @@ const quickCards = computed(() => {
       icon: Bell,
       color: '#7c6ee6',
     },
+    {
+      title: '统计分析',
+      desc: '查看违规趋势、实验室分布与处置效率',
+      path: '/analytics',
+      icon: DataAnalysis,
+      color: '#36a37a',
+    },
+    {
+      title: '报表导出',
+      desc: '导出违规、整改与积分台账 CSV/Excel',
+      path: '/reports',
+      icon: Download,
+      color: '#409eff',
+    },
   ]
 })
 
@@ -143,7 +159,7 @@ onMounted(loadHealth)
         <p class="eyebrow">项目工作台</p>
         <h2>欢迎回来，{{ auth.user?.real_name || auth.user?.username }}</h2>
         <p class="welcome-desc">
-          当前角色：{{ roleLabels[auth.role] || auth.role }}。系统已开放实时监控、违规记录、整改复查、安全积分、实验室准入与消息通知，后续将接入统计报表。
+          当前角色：{{ roleLabels[auth.role] || auth.role }}。系统已开放实时监控、违规记录、整改复查、安全积分、实验室准入、消息通知与统计分析，后续将开展系统测试与交付。
         </p>
       </div>
       <div class="health-pill" :class="{ danger: !health && !loadingHealth }">
@@ -228,10 +244,13 @@ onMounted(loadHealth)
               实验室准入登记（已完成）
             </el-timeline-item>
             <el-timeline-item timestamp="M9" type="primary">
-              告警通知（当前）
+              告警通知（已完成）
             </el-timeline-item>
-            <el-timeline-item timestamp="M10+" type="info">
-              统计报表、系统测试与交付
+            <el-timeline-item timestamp="M10" type="primary">
+              统计分析与报表（当前）
+            </el-timeline-item>
+            <el-timeline-item timestamp="M11+" type="info">
+              系统测试、演示数据与交付
             </el-timeline-item>
           </el-timeline>
         </el-card>

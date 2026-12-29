@@ -10,6 +10,7 @@ from app.api.v1 import (
     notifications,
     points,
     rectifications,
+    reports,
     rules,
     users,
     violations,
@@ -28,3 +29,4 @@ api_router.include_router(rectifications.router)
 api_router.include_router(points.router)
 api_router.include_router(access_registrations.router)
 api_router.include_router(notifications.router)
+api_router.include_router(reports.router)

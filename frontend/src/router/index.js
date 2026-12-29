@@ -91,6 +91,24 @@ const routes = [
           roles: ['admin', 'lab_admin', 'student'],
         },
       },
+      {
+        path: 'analytics',
+        name: 'analytics',
+        component: () => import('@/views/AnalyticsView.vue'),
+        meta: {
+          title: '统计分析',
+          roles: ['admin', 'lab_admin'],
+        },
+      },
+      {
+        path: 'reports',
+        name: 'reports',
+        component: () => import('@/views/ReportsView.vue'),
+        meta: {
+          title: '报表导出',
+          roles: ['admin', 'lab_admin'],
+        },
+      },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/dashboard' },

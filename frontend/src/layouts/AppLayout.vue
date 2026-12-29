@@ -7,8 +7,10 @@ import {
   Bell,
   Calendar,
   Coin,
+  DataAnalysis,
   Document,
   DocumentChecked,
+  Download,
   House,
   Lock,
   Monitor,
@@ -55,6 +57,10 @@ const menuItems = computed(() => {
     icon: Calendar,
   })
   items.push({ path: '/notifications', label: '消息中心', icon: Bell })
+  if (auth.canManageBaseConfig) {
+    items.push({ path: '/analytics', label: '统计分析', icon: DataAnalysis })
+    items.push({ path: '/reports', label: '报表导出', icon: Download })
+  }
   return items
 })
 
@@ -148,7 +154,7 @@ onUnmounted(() => notifications.stopPolling())
           <span>{{ item.label }}</span>
         </el-menu-item>
       </el-menu>
-      <div class="aside-footer">M1–M9 · 监测整改通知闭环</div>
+      <div class="aside-footer">M1–M10 · 监测整改分析闭环</div>
     </el-aside>
 
     <el-container>
