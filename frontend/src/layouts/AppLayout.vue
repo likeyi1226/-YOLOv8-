@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   ArrowDown,
+  Coin,
   Document,
   DocumentChecked,
   House,
@@ -38,6 +39,11 @@ const menuItems = computed(() => {
     path: '/rectifications',
     label: auth.role === 'student' ? '我的整改' : '整改复查',
     icon: DocumentChecked,
+  })
+  items.push({
+    path: '/points',
+    label: auth.role === 'student' ? '我的积分' : '安全积分',
+    icon: Coin,
   })
   return items
 })
@@ -128,7 +134,7 @@ function handleCommand(command) {
           <span>{{ item.label }}</span>
         </el-menu-item>
       </el-menu>
-      <div class="aside-footer">M1–M6 · 监测与整改闭环</div>
+      <div class="aside-footer">M1–M7 · 监测整改与积分</div>
     </el-aside>
 
     <el-container>

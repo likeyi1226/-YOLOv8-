@@ -16,7 +16,8 @@
 - [x] **M4 危险区域入侵检测 + 实时监控**
 - [x] **M5 抓拍取证 + 违规记录**
 - [x] **M6 整改复查闭环**
-- [ ] **M7 人员安全积分** ← 下一步
+- [x] **M7 人员安全积分**
+- [ ] **M8 实验室准入登记** ← 下一步
 - [ ] M5 抓拍取证 + 违规记录
 - [ ] M6 整改复查闭环
 - [ ] M7 人员安全积分
@@ -156,6 +157,21 @@ python -m app.scripts.backfill_rectifications
 ```
 
 - 详细记录与验收截图见 `docs/M6-整改复查闭环.md`。
+
+## 人员安全积分（M7 已完成）
+
+- 违规确认并绑定责任人时按积分规则自动扣分；同一违规同一责任人只扣一次；已确认违规不能更换责任人（只可改备注）。
+- 支持积分规则查看/修改（仅系统管理员可改）、学生积分列表/低分筛选、积分台账、学生“我的积分”页面。
+- 逾期未整改追加扣分：`POST /api/v1/points/settle-overdue`（仅管理员）或脚本 `python -m app.scripts.process_overdue_points`，同一整改单只追加一次。
+- 低分预警线默认 60 分（`LOW_POINTS_THRESHOLD`），跌破时写入站内通知（M9 将提供通知中心）。
+- 历史违规补扣分脚本：
+
+```powershell
+cd backend
+python -m app.scripts.backfill_points
+```
+
+- 详细记录与验收截图见 `docs/M7-人员安全积分.md`。
 
 ## License
 

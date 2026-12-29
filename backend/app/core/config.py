@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     storage_dir: Path = REPO_ROOT / "storage"
     internal_api_token: str = "lab-safety-internal-token"
     rectification_deadline_days: int = 3
+    low_points_threshold: int = 60
     sql_echo: bool = False
 
     @property

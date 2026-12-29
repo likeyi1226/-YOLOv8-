@@ -64,6 +64,15 @@ const routes = [
           roles: ['admin', 'lab_admin', 'student'],
         },
       },
+      {
+        path: 'points',
+        name: 'points',
+        component: () => import('@/views/PointsView.vue'),
+        meta: {
+          title: '安全积分',
+          roles: ['admin', 'lab_admin', 'student'],
+        },
+      },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/dashboard' },

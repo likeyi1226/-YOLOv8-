@@ -143,7 +143,7 @@ async function openDetail(row) {
 async function confirmCurrent() {
   const record = currentViolation.value
   if (!record) return
-  if (!actionForm.user_id) {
+  if (!actionForm.user_id && record.status === 'pending') {
     ElMessage.warning('请选择责任人（学生）后再确认')
     return
   }
@@ -429,7 +429,7 @@ onMounted(async () => {
               {{
                 currentViolation.status === 'pending'
                   ? '人工确认'
-                  : '修改责任人 / 备注'
+                  : '修改备注'
               }}
             </div>
             <el-form label-width="90px">
@@ -438,6 +438,7 @@ onMounted(async () => {
                   v-model="actionForm.user_id"
                   clearable
                   filterable
+                  :disabled="currentViolation.status === 'confirmed'"
                   placeholder="请选择责任人（学生）"
                   style="width: 100%"
                 >

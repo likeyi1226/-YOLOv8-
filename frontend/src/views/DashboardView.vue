@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
+  Coin,
   Document,
   DocumentChecked,
   OfficeBuilding,
@@ -27,6 +28,13 @@ const quickCards = computed(() => {
         path: '/rectifications',
         icon: DocumentChecked,
         color: '#2f9e44',
+      },
+      {
+        title: '我的积分',
+        desc: '查看安全积分、扣分明细与预警状态',
+        path: '/points',
+        icon: Coin,
+        color: '#e6a23c',
       },
     ]
   }
@@ -73,6 +81,13 @@ const quickCards = computed(() => {
       icon: DocumentChecked,
       color: '#2f9e44',
     },
+    {
+      title: '安全积分',
+      desc: '配置积分规则，查看学生积分与扣分台账',
+      path: '/points',
+      icon: Coin,
+      color: '#e6a23c',
+    },
   ]
 })
 
@@ -98,7 +113,7 @@ onMounted(loadHealth)
         <p class="eyebrow">项目工作台</p>
         <h2>欢迎回来，{{ auth.user?.real_name || auth.user?.username }}</h2>
         <p class="welcome-desc">
-          当前角色：{{ roleLabels[auth.role] || auth.role }}。系统已开放实时监控、违规记录与整改复查，后续将接入积分、通知与报表。
+          当前角色：{{ roleLabels[auth.role] || auth.role }}。系统已开放实时监控、违规记录、整改复查与安全积分，后续将接入通知与报表。
         </p>
       </div>
       <div class="health-pill" :class="{ danger: !health && !loadingHealth }">
@@ -174,10 +189,13 @@ onMounted(loadHealth)
               抓拍取证 + 违规记录（已完成）
             </el-timeline-item>
             <el-timeline-item timestamp="M6" type="primary">
-              整改复查闭环（当前）
+              整改复查闭环（已完成）
             </el-timeline-item>
-            <el-timeline-item timestamp="M7+" type="info">
-              安全积分、通知与报表
+            <el-timeline-item timestamp="M7" type="primary">
+              人员安全积分（当前）
+            </el-timeline-item>
+            <el-timeline-item timestamp="M8+" type="info">
+              准入登记、通知与报表
             </el-timeline-item>
           </el-timeline>
         </el-card>

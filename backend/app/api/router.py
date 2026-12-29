@@ -6,6 +6,7 @@ from app.api.v1 import (
     health,
     internal,
     labs,
+    points,
     rectifications,
     rules,
     users,
@@ -22,3 +23,4 @@ api_router.include_router(rules.router)
 api_router.include_router(violations.router)
 api_router.include_router(internal.router)
 api_router.include_router(rectifications.router)
+api_router.include_router(points.router)

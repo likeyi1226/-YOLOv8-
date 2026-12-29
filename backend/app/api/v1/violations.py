@@ -10,6 +10,7 @@ from app.models import Camera, Lab, User, ViolationRecord
 from app.schemas.common import Page
 from app.schemas.violation import ViolationConfirm, ViolationIgnore, ViolationOut
 from app.services.permissions import ensure_lab_manageable, managed_lab_ids
+from app.services.points import apply_violation_deduction
 from app.services.rectifications import ensure_rectification_order
 
 router = APIRouter(prefix="/violations", tags=["违规记录"])
@@ -172,6 +173,17 @@ def confirm_violation(
     if record.status == "ignored":
         raise HTTPException(status_code=400, detail="已忽略的违规不能确认")
     data = payload.model_dump(exclude_unset=True)
+    old_status = record.status
+    old_user_id = record.user_id
+    new_user_id = data["user_id"] if "user_id" in data else record.user_id
+    if (
+        old_status == "confirmed"
+        and old_user_id is not None
+        and new_user_id != old_user_id
+    ):
+        raise HTTPException(
+            status_code=400, detail="已确认违规不能更换责任人，仅可修改备注"
+        )
     if "user_id" in data:
         user_id = data["user_id"]
         if user_id is not None:
@@ -185,6 +197,7 @@ def confirm_violation(
     record.confirmed_by = current_user.id
     record.confirmed_at = datetime.now()
     ensure_rectification_order(db, record, current_user.id)
+    apply_violation_deduction(db, record, current_user.id)
     db.commit()
     db.refresh(record)
     return build_violation_out(db, record)
