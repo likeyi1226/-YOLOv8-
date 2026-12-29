@@ -136,10 +136,16 @@ onMounted(loadHealth)
               登录认证、角色权限与基础配置（当前）
             </el-timeline-item>
             <el-timeline-item timestamp="M2" type="info">
-              模型训练与检测推理封装
+              模型训练与检测推理封装（已完成）
             </el-timeline-item>
             <el-timeline-item timestamp="M3+" type="info">
-              穿戴/入侵检测、抓拍、整改闭环、积分与报表
+              穿戴违规规则引擎（已完成）
+            </el-timeline-item>
+            <el-timeline-item timestamp="M4" type="primary">
+              危险区域入侵检测 + 实时监控（当前）
+            </el-timeline-item>
+            <el-timeline-item timestamp="M5+" type="info">
+              抓拍入库、整改闭环、积分与报表
             </el-timeline-item>
           </el-timeline>
         </el-card>

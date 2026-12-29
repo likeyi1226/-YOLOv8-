@@ -38,6 +38,12 @@ const routes = [
         meta: { title: '摄像头管理', roles: ['admin', 'lab_admin'] },
       },
       {
+        path: 'monitor',
+        name: 'monitor',
+        component: () => import('@/views/MonitorView.vue'),
+        meta: { title: '实时监控', roles: ['admin', 'lab_admin'] },
+      },
+      {
         path: 'rules',
         name: 'rules',
         component: () => import('@/views/RulesView.vue'),

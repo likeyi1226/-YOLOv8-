@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.rules.tracking import BBox, PersonTracker, iou
 from app.schemas import Detection, FrameResult
@@ -35,6 +35,22 @@ class RuleConfig(BaseModel):
     confirm_frames: int = Field(default=5, ge=1)
     cooldown_sec: float = Field(default=30.0, ge=0.0)
     associate_person: bool = True
+    danger_zone_json: list[list[float]] | None = None
+    intrusion_enabled: bool = False
+
+    @field_validator("danger_zone_json")
+    @classmethod
+    def _validate_zone(cls, value):
+        if value is None:
+            return value
+        if 0 < len(value) < 3:
+            raise ValueError("危险区域至少需要 3 个顶点")
+        for point in value:
+            if len(point) != 2:
+                raise ValueError("危险区域坐标应为 [x, y]")
+            if not (0 <= point[0] <= 1 and 0 <= point[1] <= 1):
+                raise ValueError("危险区域坐标应在 0–1 之间（归一化坐标）")
+        return value
 
     @property
     def negative_class_map(self) -> dict[str, str]:
@@ -56,12 +72,14 @@ class RuleConfig(BaseModel):
             conf_threshold=float(data.get("conf_threshold", 0.5)),
             confirm_frames=int(data.get("confirm_frames", 5)),
             cooldown_sec=float(data.get("cooldown_sec", 30.0)),
+            danger_zone_json=data.get("danger_zone_json"),
+            intrusion_enabled=bool(data.get("intrusion_enabled", False)),
         )
 
 
 class ViolationEvent(BaseModel):
     violation_type: str
-    ppe_code: str
+    ppe_code: str | None = None
     confidence: float
     bbox: tuple[float, float, float, float]
     person_bbox: tuple[float, float, float, float] | None = None

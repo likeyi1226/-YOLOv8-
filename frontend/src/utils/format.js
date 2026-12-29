@@ -17,6 +17,16 @@ export const ppeLabelMap = Object.fromEntries(
   ppeOptions.map((item) => [item.value, item.label]),
 )
 
+export const violationLabels = {
+  intrusion: '危险区域入侵',
+  no_goggles: '未佩戴护目镜',
+  no_glove: '未佩戴手套',
+  no_mask: '未佩戴口罩',
+  no_shoes: '未穿防护鞋',
+  no_helmet: '未佩戴安全帽',
+  no_coat: '未穿实验服',
+}
+
 export function formatTime(value) {
   if (!value) return '—'
   return String(value).replace('T', ' ').slice(0, 19)

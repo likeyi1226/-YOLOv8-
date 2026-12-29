@@ -17,6 +17,7 @@ ai_service/
 │  ├─ cli.py                  # 命令行：models / image / video / wear
 │  ├─ config.py               # 环境变量配置
 │  ├─ schemas.py              # 检测结果数据结构
+│  ├─ monitoring.py           # 实时监控会话、MJPEG、事件汇总
 │  ├─ detectors/
 │  │  ├─ yolo_detector.py     # ultralytics 封装
 │  │  ├─ ppe_detector.py      # PPE 检测（best.pt，10 类）
@@ -24,7 +25,8 @@ ai_service/
 │  │  └─ pipeline.py          # 双模型融合流水线
 │  ├─ rules/
 │  │  ├─ tracking.py          # 轻量 IoU 人员跟踪
-│  │  └─ ppe_rule.py          # 穿戴违规规则引擎（连续帧/冷却/事件）
+│  │  ├─ ppe_rule.py          # 穿戴违规规则引擎（连续帧/冷却/事件）
+│  │  └─ intrusion_rule.py    # 危险区域入侵规则引擎
 │  └─ utils/                  # 标注绘制、视频抽样分析
 ├─ dataset/data.yaml          # 10 类 PPE 数据配置（图片/标签不入库）
 ├─ models/                    # best.pt、yolov8n.pt 等权重（不入库）
@@ -140,6 +142,24 @@ python -m app.cli wear runs/demo/demo_input.mp4 --required-ppe goggles,glove --c
 
 当前模型实测中，穿戴规则围绕 **goggles / glove**（`goggles`、`no_goggles`、`glove`、`no_glove`）使用；`mask/helmet/shoes` 等类别在当前 M2 模型中无有效检测效果，规则虽支持这些映射，但需补数据并重新训练后才建议演示。
 
+## 实时监控与危险区域入侵（M4）
+
+`app/monitoring.py` 提供按摄像头的实时监控会话；`app/rules/intrusion_rule.py` 负责多边形围栏入侵判断。
+
+- 入侵判断点：默认取人员框**底部中心点**（`point_mode="bottom_center"`，引擎也支持 `center`），归一化到 0–1 后做点在多边形内判断（射线法）。
+- 围栏来源：`RuleConfig.danger_zone_json`（归一化 `[[x,y], ...]`），`intrusion_enabled=true` 且至少 3 个顶点才启用。
+- 入侵确认/冷却：与穿戴规则一致，同一 `track_id` 连续 `confirm_frames` 个处理帧在围栏内才产出 `intrusion` 事件，`cooldown_sec` 内不重复。
+- 监控会话逐帧处理：检测 → 画围栏 → 画检测框 → PPE 规则 + 入侵规则 → 编码 JPEG；按视频 FPS 节流，本地视频默认循环播放。
+- 接口：
+  - `POST /monitor/start`：JSON `{camera_id, lab_id, stream_url, source_type, loop, rule}`，其中 `rule` 可直接传后端 `detect_rule` 记录；开始后同一摄像头旧会话会被替换。
+  - `GET /monitor/stream/{camera_id}`：MJPEG 实时画面（`multipart/x-mixed-replace`）
+  - `GET /monitor/snapshot/{camera_id}`：最新**未标注**快照 JPEG（供前端画围栏）
+  - `GET /monitor/status/{camera_id}`：运行状态、已处理帧数、FPS、事件数、错误信息
+  - `GET /monitor/events/{camera_id}`：最新事件列表（新→旧）
+  - `POST /monitor/stop/{camera_id}`：停止监控
+- `stream_url` 为相对路径时，会依次尝试当前目录、仓库根目录、`ai_service/` 目录解析；本地演示视频放在 `storage/sample.mp4`。
+- 首次监控会懒加载两个模型，页面会显示“正在加载模型/连接视频流”；模型加载完成后本机实测约 10fps 运行。
+
 ## 正式训练
 
 数据准备（已有 `dataset/` 可跳过）：
@@ -192,4 +212,4 @@ cd ai_service
 python -m pytest -q
 ```
 
-测试使用假检测器验证双模型融合、开关参数、标注绘制、视频抽样、API 与 JSON 序列化，以及规则引擎的连续帧确认、冷却、重置、置信度过滤、多人跟踪和事件输出，不依赖 GPU。
+测试使用假检测器验证双模型融合、开关参数、标注绘制、视频抽样、API 与 JSON 序列化，规则引擎的连续帧确认、冷却、重置、置信度过滤、多人跟踪和事件输出，以及入侵围栏判断、监控会话/接口、快照与事件输出，不依赖 GPU。

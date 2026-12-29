@@ -6,10 +6,17 @@ import cv2
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response, StreamingResponse
+from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from app.config import get_settings
 from app.detectors.pipeline import DetectionPipeline
+from app.monitoring import (
+    MonitorStartRequest,
+    MonitorStartResponse,
+    monitor_manager,
+)
 from app.schemas import FrameResult, HealthResponse
 
 settings = get_settings()
@@ -83,3 +90,110 @@ async def detect_image(
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"检测失败: {exc}") from exc
+
+
+@app.post("/monitor/start", response_model=MonitorStartResponse, tags=["监控"], summary="开始实时监控")
+def monitor_start(payload: MonitorStartRequest) -> MonitorStartResponse:
+    try:
+        session = monitor_manager.start(payload, pipeline=get_pipeline())
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return MonitorStartResponse(
+        status="started",
+        camera_id=session.camera_id,
+        stream_path=f"/monitor/stream/{session.camera_id}",
+        events_path=f"/monitor/events/{session.camera_id}",
+        status_path=f"/monitor/status/{session.camera_id}",
+        snapshot_path=f"/monitor/snapshot/{session.camera_id}",
+    )
+
+
+@app.get("/monitor/stream/{camera_id}", tags=["监控"], summary="MJPEG 实时画面")
+def monitor_stream(camera_id: int) -> StreamingResponse:
+    session = monitor_manager.get(camera_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="监控会话不存在")
+
+    def frame_stream():
+        last_version = -1
+        while True:
+            version, jpeg = session.wait_for_frame(last_version, timeout=2.0)
+            if jpeg is None:
+                if not session.running:
+                    break
+                continue
+            last_version = version
+            yield (
+                b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "
+                + str(len(jpeg)).encode("ascii")
+                + b"\r\n\r\n"
+                + jpeg
+                + b"\r\n"
+            )
+
+    return StreamingResponse(
+        frame_stream(), media_type="multipart/x-mixed-replace; boundary=frame"
+    )
+
+
+@app.get("/monitor/snapshot/{camera_id}", tags=["监控"], summary="监控快照")
+def monitor_snapshot(camera_id: int) -> Response:
+    session = monitor_manager.get(camera_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="监控会话不存在")
+    jpeg = session.snapshot()
+    if jpeg is None:
+        raise HTTPException(status_code=404, detail="尚无监控画面，请稍候")
+    return Response(
+        content=jpeg,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.get("/monitor/status/{camera_id}", tags=["监控"], summary="监控状态")
+def monitor_status(camera_id: int) -> dict:
+    session = monitor_manager.get(camera_id)
+    if session is None:
+        return {
+            "exists": False,
+            "camera_id": camera_id,
+            "running": False,
+            "frame_count": 0,
+            "event_count": 0,
+            "events": [],
+        }
+    return session.status()
+
+
+@app.get("/monitor/events/{camera_id}", tags=["监控"], summary="监控违规事件")
+def monitor_events(camera_id: int) -> dict:
+    session = monitor_manager.get(camera_id)
+    if session is None:
+        return {
+            "exists": False,
+            "camera_id": camera_id,
+            "running": False,
+            "event_count": 0,
+            "events": [],
+        }
+    return {
+        "exists": True,
+        "camera_id": camera_id,
+        "running": session.running,
+        "event_count": session.event_count(),
+        "events": session.events(),
+    }
+
+
+@app.post("/monitor/stop/{camera_id}", tags=["监控"], summary="停止实时监控")
+def monitor_stop(camera_id: int) -> dict:
+    stopped = monitor_manager.stop(camera_id)
+    return {
+        "status": "stopped" if stopped else "not_found",
+        "camera_id": camera_id,
+    }

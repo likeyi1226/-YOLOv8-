@@ -6,6 +6,7 @@ import {
   ArrowDown,
   House,
   Lock,
+  Monitor,
   OfficeBuilding,
   Setting,
   User,
@@ -26,6 +27,7 @@ const menuItems = computed(() => {
       { path: '/users', label: '用户管理', icon: User },
       { path: '/labs', label: '实验室管理', icon: OfficeBuilding },
       { path: '/cameras', label: '摄像头管理', icon: VideoCamera },
+      { path: '/monitor', label: '实时监控', icon: Monitor },
       { path: '/rules', label: '检测规则', icon: Setting },
     )
   }
@@ -118,7 +120,7 @@ function handleCommand(command) {
           <span>{{ item.label }}</span>
         </el-menu-item>
       </el-menu>
-      <div class="aside-footer">M1 · 认证与基础配置</div>
+      <div class="aside-footer">M1–M4 · 基础配置与实时监控</div>
     </el-aside>
 
     <el-container>
