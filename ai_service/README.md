@@ -1,64 +1,174 @@
 # AI 检测服务（ai_service）
 
-本目录负责数据集、模型训练和后续的 YOLOv8 检测推理服务。**M0 只做骨架与脚本迁移，M2 开始写推理服务。**
+本目录负责数据集、模型训练和 YOLOv8 检测推理服务。M2 已完成：
+
+- 正式训练脚本（支持本地 GPU 与 AutoDL / AI Studio）
+- 双模型推理封装：PPE 检测 `best.pt` + COCO 人员检测 `yolov8n.pt`
+- FastAPI 推理服务（`/health`、`/detect/image`）
+- 图片 / 视频命令行检测工具
+- 单元测试
 
 ## 目录
 
 ```text
 ai_service/
-├─ dataset/data.yaml     # 10 类 PPE 数据配置（图片/标签不入库）
-├─ models/               # best.pt、yolov8n.pt 等权重（不入库）
+├─ app/
+│  ├─ main.py                 # FastAPI 推理服务入口
+│  ├─ cli.py                  # 命令行：models / image / video
+│  ├─ config.py               # 环境变量配置
+│  ├─ schemas.py              # 检测结果数据结构
+│  ├─ detectors/
+│  │  ├─ yolo_detector.py     # ultralytics 封装
+│  │  ├─ ppe_detector.py      # PPE 检测（best.pt，10 类）
+│  │  ├─ person_detector.py   # 人员检测（COCO yolov8n.pt，只要 person）
+│  │  └─ pipeline.py          # 双模型融合流水线
+│  └─ utils/                  # 标注绘制、视频抽样分析
+├─ dataset/data.yaml          # 10 类 PPE 数据配置（图片/标签不入库）
+├─ models/                    # best.pt、yolov8n.pt 等权重（不入库）
 ├─ scripts/
-│  ├─ prepare_dataset.py # 下载并解压数据集
-│  ├─ coco_to_yolo.py    # COCO 标注转 YOLO 格式
-│  ├─ train_trial.py     # 本地 CPU 小规模试跑
-│  └─ train_cloud.py     # 云端 GPU 正式训练
-└─ runs/                 # 训练输出（不入库）
+│  ├─ prepare_dataset.py      # 下载并解压数据集
+│  ├─ coco_to_yolo.py         # COCO 标注转 YOLO 格式
+│  ├─ train_trial.py          # 本地 CPU 小规模试跑
+│  └─ train_cloud.py          # 正式训练（本地/云端 GPU，支持参数与环境变量）
+├─ tests/test_pipeline.py
+├─ requirements.txt
+└─ requirements-dev.txt
 ```
 
-## 数据集
+## 环境
 
-使用公开数据集 [keremberke/protective-equipment-detection](https://huggingface.co/datasets/keremberke/protective-equipment-detection)（Apache 2.0）：
+```bash
+cd ai_service
+pip install -r requirements-dev.txt
+```
+
+正式训练建议使用带 CUDA 的 PyTorch；本机检测到 RTX 4060 Laptop（8GB）与 CUDA 12.6 环境，已可直接训练。
+
+## 模型权重
+
+权重文件体积较大，不进入 Git：
+
+- `models/best.pt`：PPE 检测模型（本项目训练产出，10 类）
+- `models/yolov8n.pt`：COCO 预训练人员检测模型（仅取 person 类）
+
+> PPE 数据集没有 `person` 类，因此入侵检测必须用独立的人员模型；`best.pt` 只负责装备/未佩戴类别。
+
+## 启动推理 API
+
+```bash
+cd ai_service
+uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+- Swagger：http://127.0.0.1:8001/docs
+- 健康检查：`GET http://127.0.0.1:8001/health`
+- 图片检测：`POST http://127.0.0.1:8001/detect/image`（multipart 字段 `file`，可选 `conf_ppe`、`conf_person`、`include_ppe`、`include_person`）
+
+示例：
+
+```bash
+curl -X POST http://127.0.0.1:8001/detect/image -F "file=@test.jpg"
+```
+
+首次调用检测接口时会懒加载两个模型，之后复用。
+
+## 命令行
+
+```bash
+cd ai_service
+
+# 查看模型路径与加载状态
+python -m app.cli models
+
+# 单张图片检测，输出 JSON、带框图片
+python -m app.cli image ../test.jpg --json-out runs/demo/image.json --save runs/demo/annotated.jpg
+
+# 视频抽样检测（每 5 帧取 1 帧），输出逐帧 JSON 与带框视频
+python -m app.cli video ../demo.mp4 --sample-every 5 --json-out runs/demo/video.json --save-video runs/demo/annotated.mp4
+```
+
+也可以加 `--device cpu` 强制 CPU 推理，或 `--no-person` / `--no-ppe` 只跑单模型。
+
+## 输出格式
+
+```json
+{
+  "width": 640,
+  "height": 480,
+  "person_count": 1,
+  "ppe_count": 2,
+  "elapsed_ms": 42.5,
+  "detections": [
+    {
+      "model": "person",
+      "class_id": 0,
+      "class_name": "person",
+      "confidence": 0.92,
+      "bbox": [120.0, 40.0, 380.0, 470.0]
+    },
+    {
+      "model": "ppe",
+      "class_id": 6,
+      "class_name": "no_goggles",
+      "confidence": 0.81,
+      "bbox": [210.0, 80.0, 280.0, 140.0]
+    }
+  ]
+}
+```
+
+`bbox` 为 `[x1, y1, x2, y2]` 像素坐标；`model` 区分人员检测与 PPE 检测。
+
+## 正式训练
+
+数据准备（已有 `dataset/` 可跳过）：
+
+```bash
+python scripts/prepare_dataset.py
+python scripts/coco_to_yolo.py
+```
+
+训练脚本 `scripts/train_cloud.py` 支持环境变量和命令行参数：
+
+```bash
+# 在 ai_service 目录下，使用本地 GPU 训练
+python scripts/train_cloud.py \
+  --model models/yolov8n.pt \
+  --data dataset/data.yaml \
+  --epochs 50 --imgsz 640 --batch 16 --workers 4 --device 0 \
+  --name ppe_v1 --publish-best
+```
+
+常用参数：
+
+| 参数 | 默认值 | 说明 |
+|---|---|---|
+| `--data` | `dataset/data.yaml` 或 `LAB_SAFETY_DATA_YAML` | 数据集配置 |
+| `--model` | `yolov8n.pt` | 预训练权重（本地路径可避免联网下载） |
+| `--epochs` | 50 | 训练轮数 |
+| `--imgsz` | 640 | 输入尺寸 |
+| `--batch` | 16 | 批大小 |
+| `--workers` | 4 | DataLoader 进程数 |
+| `--device` | `0` | GPU 编号或 `cpu` |
+| `--patience` | 15 | 早停耐心值 |
+| `--publish-best` | 关 | 训练后复制 `best.pt` 到 `models/best.pt` |
+
+本次正式训练的结果（mAP、权重大小、位置）见 `docs/M2-模型训练与推理服务.md`。
+
+## 数据集与类别限制
+
+公开数据集 `keremberke/protective-equipment-detection`（Apache 2.0）：
 
 - 规模：train 6473 / valid 3570 / test 1935，共 11978 张标注图片
-- 类别（10）：glove、goggles、helmet、mask、shoes、no_glove、no_goggles、no_helmet、no_mask、no_shoes
-- **没有 person 类，也没有实验服类**：人员检测另用 COCO 预训练 `yolov8n.pt`；实验服缺数据，后续补标
+- 10 类：`glove`、`goggles`、`helmet`、`mask`、`shoes`、`no_glove`、`no_goggles`、`no_helmet`、`no_mask`、`no_shoes`
+- **没有 `person` 类**：人员检测使用 COCO `yolov8n.pt` 的 person 类；
+- **没有“实验服”类**：当前 PPE 模型先覆盖护目镜、手套、口罩、鞋、安全帽；实验服预留配置字段，后续补数据再训练。
 
-国内镜像下载地址：
-
-```bash
-https://hf-mirror.com/datasets/keremberke/protective-equipment-detection/resolve/main/data/train.zip
-https://hf-mirror.com/datasets/keremberke/protective-equipment-detection/resolve/main/data/valid.zip
-https://hf-mirror.com/datasets/keremberke/protective-equipment-detection/resolve/main/data/test.zip
-```
-
-## 数据目录覆盖（本机已有数据集时）
-
-训练脚本支持环境变量：
-
-| 环境变量 | 作用 |
-|---|---|
-| `LAB_SAFETY_DATASET_DIR` | 数据集根目录（`prepare_dataset.py` / `coco_to_yolo.py`） |
-| `LAB_SAFETY_DATA_YAML` | 直接指定 `data.yaml` 路径（训练脚本） |
-| `LAB_SAFETY_RUNS_DIR` | 训练输出目录 |
-
-例如本机已有的 WorkBuddy 数据集可直接复用，不必再下载一份：
-
-```powershell
-$env:LAB_SAFETY_DATA_YAML = "C:/Users/Like一/WorkBuddy/2026-11-17-11-13-06/lab-safety-project/dataset/data.yaml"
-python scripts/train_cloud.py
-```
-
-## 训练
+## 测试
 
 ```bash
-pip install ultralytics
-
-# 本地 CPU 小规模试跑（仅验证链路）
-python scripts/train_trial.py
-
-# 云端 GPU 正式训练（AutoDL / AI Studio，50 轮）
-python scripts/train_cloud.py
+cd ai_service
+python -m pytest -q
 ```
 
-> 本地无可用 CUDA，全量 6473 张 × 50 轮在 CPU 上不现实；正式训练请上云端 GPU。试跑权重 mAP50≈0.02 是预期值，不代表真实精度。
+测试使用假检测器验证双模型融合、开关参数、标注绘制、视频抽样、API 与 JSON 序列化，不依赖 GPU。

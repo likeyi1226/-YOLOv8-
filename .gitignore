@@ -42,6 +42,11 @@ storage/uploads/*
 !storage/uploads/.gitkeep
 *.log
 
+# ===== 本地工具临时目录 =====
+pip-*/
+pytest-of-*/
+torchinductor_*/
+
 # ===== 本地数据库 / 工具 =====
 tools/
 mysql-data/

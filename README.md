@@ -11,8 +11,8 @@
 - [x] 数据集准备与训练链路验证（详见 `ai_service/`）
 - [x] **M0 项目骨架 + 数据库 + 初始化**
 - [x] **M1 登录认证 + 角色权限 + 基础配置**
-- [ ] **M2 模型训练 + 推理封装** ← 下一步
-- [ ] M3 穿戴违规检测
+- [x] **M2 模型训练 + 推理封装**
+- [ ] **M3 穿戴违规检测** ← 下一步
 - [ ] M4 入侵检测 + 实时监控
 - [ ] M5 抓拍取证 + 违规记录
 - [ ] M6 整改复查闭环
@@ -104,9 +104,22 @@ pnpm dev
 
 > 以上仅用于本地开发演示；登录后可在右上角菜单修改密码，生产环境不要使用默认口令。
 
-## AI 服务（M2 起完善）
+## AI 检测服务（M2 已完成）
 
-数据集与训练脚本已从原项目迁移到 `ai_service/`，详细说明见 `ai_service/README.md`。数据集图片、模型权重和训练产物不进入 Git，获取方式见该说明和原 README。
+- 正式训练：RTX 4060 Laptop（8GB）上以 YOLOv8n 训练 50 轮配置，实际早停于第 35 轮，保留第 20 轮最佳权重；10 类验证集 mAP50=0.332，mAP50-95=0.168。
+- 双模型推理：`ai_service/models/best.pt`（PPE 10 类）+ `ai_service/models/yolov8n.pt`（COCO person）。
+- 启动推理 API：
+
+```powershell
+cd ai_service
+uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+- 健康检查：http://127.0.0.1:8001/health；接口文档：http://127.0.0.1:8001/docs
+- CLI：`python -m app.cli image <图片>`、`python -m app.cli video <视频> --save-video out.mp4`
+- 训练与推理详细说明见 `ai_service/README.md`；本次训练指标、曲线和演示结果见 `docs/M2-模型训练与推理服务.md` 与 `docs/training/`。
+
+> 数据集图片、模型权重和训练产物不进入 Git，权重文件只保存在本机 `ai_service/models/`。
 
 ## License
 

@@ -1,0 +1,132 @@
+{
+  "planned_epochs": 50,
+  "executed_epochs": 35,
+  "early_stopped": true,
+  "patience": 15,
+  "best_epoch": 20,
+  "final_validation_of_best": {
+    "precision": 0.403,
+    "recall": 0.282,
+    "mAP50": 0.332,
+    "mAP50_95": 0.168
+  },
+  "best_epoch_row": {
+    "precision": 0.40322,
+    "recall": 0.28231,
+    "mAP50": 0.33232,
+    "mAP50_95": 0.16818
+  },
+  "model": {
+    "base": "yolov8n.pt",
+    "weights": "ai_service/models/best.pt",
+    "size_bytes": 6522737
+  },
+  "dataset": {
+    "name": "keremberke/protective-equipment-detection",
+    "license": "Apache-2.0",
+    "train": 6473,
+    "valid": 3570,
+    "test": 1935,
+    "classes": 10
+  },
+  "training": {
+    "imgsz": 640,
+    "batch": 16,
+    "workers": 4,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU (8GB)",
+    "optimizer": "AdamW (auto)",
+    "run_dir": "ai_service/runs/ppe_v1"
+  },
+  "per_class": [
+    {
+      "class_name": "glove",
+      "images": 448,
+      "instances": 984,
+      "precision": 0.762,
+      "recall": 0.863,
+      "mAP50": 0.879,
+      "mAP50_95": 0.45
+    },
+    {
+      "class_name": "goggles",
+      "images": 1121,
+      "instances": 1192,
+      "precision": 0.782,
+      "recall": 0.609,
+      "mAP50": 0.641,
+      "mAP50_95": 0.364
+    },
+    {
+      "class_name": "helmet",
+      "images": 237,
+      "instances": 283,
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0
+    },
+    {
+      "class_name": "mask",
+      "images": 253,
+      "instances": 253,
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0
+    },
+    {
+      "class_name": "no_glove",
+      "images": 789,
+      "instances": 1548,
+      "precision": 0.671,
+      "recall": 0.676,
+      "mAP50": 0.598,
+      "mAP50_95": 0.281
+    },
+    {
+      "class_name": "no_goggles",
+      "images": 1161,
+      "instances": 1384,
+      "precision": 0.764,
+      "recall": 0.635,
+      "mAP50": 0.688,
+      "mAP50_95": 0.338
+    },
+    {
+      "class_name": "no_helmet",
+      "images": 205,
+      "instances": 229,
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0
+    },
+    {
+      "class_name": "no_mask",
+      "images": 640,
+      "instances": 640,
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0
+    },
+    {
+      "class_name": "no_shoes",
+      "images": 291,
+      "instances": 525,
+      "precision": 0.0552,
+      "recall": 0.04,
+      "mAP50": 0.00713,
+      "mAP50_95": 0.00193
+    },
+    {
+      "class_name": "shoes",
+      "images": 348,
+      "instances": 639,
+      "precision": 1.0,
+      "recall": 0.0,
+      "mAP50": 0.513,
+      "mAP50_95": 0.247
+    }
+  ]
+}
