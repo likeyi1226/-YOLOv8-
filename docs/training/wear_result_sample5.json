@@ -1,0 +1,1038 @@
+{
+  "video": "runs\\demo\\demo_input.mp4",
+  "fps": 10.0,
+  "frame_count": 120,
+  "width": 640,
+  "height": 360,
+  "sample_every": 5,
+  "processed_frames": 24,
+  "class_counts": {
+    "person:person": 57,
+    "ppe:no_goggles": 9
+  },
+  "annotated_video": "runs\\demo\\wear_annotated.mp4",
+  "event_count": 1,
+  "events": [
+    {
+      "violation_type": "no_goggles",
+      "ppe_code": "goggles",
+      "confidence": 0.4321354329586029,
+      "bbox": [
+        279.7161865234375,
+        224.50222778320312,
+        349.22894287109375,
+        252.17596435546875
+      ],
+      "person_bbox": [
+        87.8802490234375,
+        175.17909240722656,
+        386.531982421875,
+        357.21044921875
+      ],
+      "track_id": 2,
+      "frame_index": 5,
+      "timestamp_sec": 0.5,
+      "rule_id": null,
+      "lab_id": null,
+      "camera_id": null,
+      "source": "ppe",
+      "occurred_at": "2026-12-29T17:16:15.727437"
+    }
+  ],
+  "frames": [
+    {
+      "frame_index": 0,
+      "timestamp_sec": 0.0,
+      "person_count": 2,
+      "ppe_count": 1,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8931291103363037,
+          "bbox": [
+            536.170166015625,
+            216.69439697265625,
+            637.796142578125,
+            357.686767578125
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8479517698287964,
+          "bbox": [
+            97.15054321289062,
+            173.72146606445312,
+            386.6390075683594,
+            357.4284973144531
+          ]
+        },
+        {
+          "model": "ppe",
+          "class_id": 5,
+          "class_name": "no_goggles",
+          "confidence": 0.4524227976799011,
+          "bbox": [
+            281.4469299316406,
+            224.11578369140625,
+            348.7788391113281,
+            251.59249877929688
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 5,
+      "timestamp_sec": 0.5,
+      "person_count": 2,
+      "ppe_count": 1,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8924949169158936,
+          "bbox": [
+            536.3346557617188,
+            218.38568115234375,
+            637.8396606445312,
+            357.6883544921875
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8614542484283447,
+          "bbox": [
+            87.8802490234375,
+            175.17909240722656,
+            386.531982421875,
+            357.21044921875
+          ]
+        },
+        {
+          "model": "ppe",
+          "class_id": 5,
+          "class_name": "no_goggles",
+          "confidence": 0.4321354329586029,
+          "bbox": [
+            279.7161865234375,
+            224.50222778320312,
+            349.22894287109375,
+            252.17596435546875
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 10,
+      "timestamp_sec": 1.0,
+      "person_count": 2,
+      "ppe_count": 1,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8927440643310547,
+          "bbox": [
+            536.331298828125,
+            218.42608642578125,
+            637.841796875,
+            357.70562744140625
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8702924847602844,
+          "bbox": [
+            87.69439697265625,
+            175.187255859375,
+            386.51580810546875,
+            357.20697021484375
+          ]
+        },
+        {
+          "model": "ppe",
+          "class_id": 5,
+          "class_name": "no_goggles",
+          "confidence": 0.43247202038764954,
+          "bbox": [
+            279.7134704589844,
+            224.4969482421875,
+            349.2315368652344,
+            252.1812744140625
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 15,
+      "timestamp_sec": 1.5,
+      "person_count": 2,
+      "ppe_count": 1,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8952330946922302,
+          "bbox": [
+            535.6802978515625,
+            219.439453125,
+            637.6563720703125,
+            357.611083984375
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8805637955665588,
+          "bbox": [
+            93.374755859375,
+            174.207763671875,
+            386.0273132324219,
+            357.18798828125
+          ]
+        },
+        {
+          "model": "ppe",
+          "class_id": 5,
+          "class_name": "no_goggles",
+          "confidence": 0.3833042085170746,
+          "bbox": [
+            278.74261474609375,
+            224.32183837890625,
+            348.81329345703125,
+            252.48785400390625
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 20,
+      "timestamp_sec": 2.0,
+      "person_count": 2,
+      "ppe_count": 1,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8960423469543457,
+          "bbox": [
+            535.6507568359375,
+            219.41387939453125,
+            637.7020263671875,
+            357.56280517578125
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8805366158485413,
+          "bbox": [
+            93.12008666992188,
+            174.1474609375,
+            386.0514831542969,
+            357.1441650390625
+          ]
+        },
+        {
+          "model": "ppe",
+          "class_id": 5,
+          "class_name": "no_goggles",
+          "confidence": 0.3800951838493347,
+          "bbox": [
+            278.7645263671875,
+            224.36651611328125,
+            349.0238037109375,
+            252.5863037109375
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 25,
+      "timestamp_sec": 2.5,
+      "person_count": 2,
+      "ppe_count": 1,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.892459511756897,
+          "bbox": [
+            535.9661254882812,
+            219.06015014648438,
+            637.7002563476562,
+            357.6627502441406
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8760807514190674,
+          "bbox": [
+            87.33895874023438,
+            175.24134826660156,
+            386.02734375,
+            356.95654296875
+          ]
+        },
+        {
+          "model": "ppe",
+          "class_id": 5,
+          "class_name": "no_goggles",
+          "confidence": 0.3281855583190918,
+          "bbox": [
+            280.43035888671875,
+            222.98907470703125,
+            348.58099365234375,
+            251.7381591796875
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 30,
+      "timestamp_sec": 3.0,
+      "person_count": 2,
+      "ppe_count": 1,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.9032400250434875,
+          "bbox": [
+            86.40716552734375,
+            175.9729461669922,
+            383.87115478515625,
+            357.03875732421875
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8974335789680481,
+          "bbox": [
+            532.7828369140625,
+            220.6836395263672,
+            637.6011962890625,
+            357.79412841796875
+          ]
+        },
+        {
+          "model": "ppe",
+          "class_id": 5,
+          "class_name": "no_goggles",
+          "confidence": 0.3632327616214752,
+          "bbox": [
+            278.703857421875,
+            225.14703369140625,
+            347.13385009765625,
+            253.4525146484375
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 35,
+      "timestamp_sec": 3.5,
+      "person_count": 2,
+      "ppe_count": 1,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.9071444869041443,
+          "bbox": [
+            85.98147583007812,
+            176.1005096435547,
+            383.9163513183594,
+            357.03790283203125
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8977954983711243,
+          "bbox": [
+            532.75927734375,
+            220.83816528320312,
+            637.607177734375,
+            357.7681579589844
+          ]
+        },
+        {
+          "model": "ppe",
+          "class_id": 5,
+          "class_name": "no_goggles",
+          "confidence": 0.3569057583808899,
+          "bbox": [
+            278.7155456542969,
+            225.11563110351562,
+            347.0970764160156,
+            253.55319213867188
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 40,
+      "timestamp_sec": 4.0,
+      "person_count": 2,
+      "ppe_count": 1,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8995112180709839,
+          "bbox": [
+            532.6153564453125,
+            220.96510314941406,
+            637.6368408203125,
+            357.80810546875
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8900471329689026,
+          "bbox": [
+            86.76046752929688,
+            175.52978515625,
+            383.700927734375,
+            357.06060791015625
+          ]
+        },
+        {
+          "model": "ppe",
+          "class_id": 5,
+          "class_name": "no_goggles",
+          "confidence": 0.30558258295059204,
+          "bbox": [
+            279.28009033203125,
+            225.25088500976562,
+            347.35137939453125,
+            252.96493530273438
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 45,
+      "timestamp_sec": 4.5,
+      "person_count": 2,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.9088169932365417,
+          "bbox": [
+            86.787109375,
+            175.05380249023438,
+            383.41107177734375,
+            356.9911193847656
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8984487056732178,
+          "bbox": [
+            533.1531982421875,
+            219.50747680664062,
+            637.4774169921875,
+            357.7342834472656
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 50,
+      "timestamp_sec": 5.0,
+      "person_count": 2,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.9069303870201111,
+          "bbox": [
+            87.6925048828125,
+            175.81028747558594,
+            383.3951721191406,
+            357.128662109375
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8991264700889587,
+          "bbox": [
+            533.327392578125,
+            220.61920166015625,
+            637.8262939453125,
+            357.67572021484375
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 55,
+      "timestamp_sec": 5.5,
+      "person_count": 2,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.9082856178283691,
+          "bbox": [
+            87.588623046875,
+            175.7970428466797,
+            383.40972900390625,
+            357.12274169921875
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8990541100502014,
+          "bbox": [
+            533.3287353515625,
+            220.49661254882812,
+            637.8310546875,
+            357.6705627441406
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 60,
+      "timestamp_sec": 6.0,
+      "person_count": 2,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.9394932985305786,
+          "bbox": [
+            355.84149169921875,
+            93.9681396484375,
+            589.0912475585938,
+            356.6405029296875
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.9392896294593811,
+          "bbox": [
+            49.63970947265625,
+            91.7591552734375,
+            405.388427734375,
+            356.28717041015625
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 65,
+      "timestamp_sec": 6.5,
+      "person_count": 2,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.9399193525314331,
+          "bbox": [
+            49.64013671875,
+            91.76351928710938,
+            405.2708740234375,
+            356.27484130859375
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.9391620755195618,
+          "bbox": [
+            355.84893798828125,
+            93.96804809570312,
+            589.0803833007812,
+            356.6668701171875
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 70,
+      "timestamp_sec": 7.0,
+      "person_count": 2,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.9398766756057739,
+          "bbox": [
+            49.635528564453125,
+            91.76312255859375,
+            405.2752990722656,
+            356.2735595703125
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.9391335844993591,
+          "bbox": [
+            355.84466552734375,
+            93.96945190429688,
+            589.0803833007812,
+            356.6684265136719
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 75,
+      "timestamp_sec": 7.5,
+      "person_count": 5,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.7287402749061584,
+          "bbox": [
+            492.0362548828125,
+            218.86770629882812,
+            544.902587890625,
+            358.6518859863281
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.6814239621162415,
+          "bbox": [
+            325.220458984375,
+            137.75393676757812,
+            361.9820556640625,
+            251.3441162109375
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.6532787680625916,
+          "bbox": [
+            350.67706298828125,
+            138.51669311523438,
+            399.1954345703125,
+            252.20181274414062
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.6053178310394287,
+          "bbox": [
+            125.88072204589844,
+            193.55169677734375,
+            158.05198669433594,
+            279.70159912109375
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.5281363129615784,
+          "bbox": [
+            140.21775817871094,
+            224.66566467285156,
+            196.7685089111328,
+            344.1973876953125
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 80,
+      "timestamp_sec": 8.0,
+      "person_count": 5,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.7283247709274292,
+          "bbox": [
+            492.0154724121094,
+            218.94236755371094,
+            544.9254150390625,
+            358.625732421875
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.6781660914421082,
+          "bbox": [
+            325.2349853515625,
+            137.74508666992188,
+            361.9683837890625,
+            251.3538818359375
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.6527472734451294,
+          "bbox": [
+            350.6617126464844,
+            138.4884033203125,
+            399.2278747558594,
+            252.20538330078125
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.6033712029457092,
+          "bbox": [
+            125.73820495605469,
+            193.54983520507812,
+            158.0717315673828,
+            279.4555358886719
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.5334457159042358,
+          "bbox": [
+            140.20059204101562,
+            224.65081787109375,
+            196.54669189453125,
+            344.2337646484375
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 85,
+      "timestamp_sec": 8.5,
+      "person_count": 5,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.7426354885101318,
+          "bbox": [
+            491.986328125,
+            219.05906677246094,
+            545.29638671875,
+            358.5704345703125
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.6620731353759766,
+          "bbox": [
+            325.1368408203125,
+            137.68505859375,
+            361.9703369140625,
+            251.46337890625
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.653710126876831,
+          "bbox": [
+            351.0548095703125,
+            138.51318359375,
+            399.51220703125,
+            251.39669799804688
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.5707457661628723,
+          "bbox": [
+            125.38876342773438,
+            193.81820678710938,
+            158.61761474609375,
+            273.6798400878906
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.5493898987770081,
+          "bbox": [
+            139.97903442382812,
+            224.70355224609375,
+            197.52603149414062,
+            341.4014892578125
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 90,
+      "timestamp_sec": 9.0,
+      "person_count": 2,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8670464754104614,
+          "bbox": [
+            268.7334289550781,
+            226.42623901367188,
+            340.2826843261719,
+            358.0808410644531
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8341019153594971,
+          "bbox": [
+            362.2674865722656,
+            203.60096740722656,
+            417.0899353027344,
+            359.3173828125
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 95,
+      "timestamp_sec": 9.5,
+      "person_count": 2,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.867866039276123,
+          "bbox": [
+            268.7705383300781,
+            226.4150390625,
+            340.2846984863281,
+            358.085205078125
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8358796238899231,
+          "bbox": [
+            362.25390625,
+            203.5919647216797,
+            417.0574951171875,
+            359.32012939453125
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 100,
+      "timestamp_sec": 10.0,
+      "person_count": 2,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8611077070236206,
+          "bbox": [
+            268.6578063964844,
+            225.96974182128906,
+            340.6662292480469,
+            358.4228515625
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.8323157429695129,
+          "bbox": [
+            362.4241638183594,
+            203.54962158203125,
+            416.5678405761719,
+            359.17218017578125
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 105,
+      "timestamp_sec": 10.5,
+      "person_count": 2,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.7442366480827332,
+          "bbox": [
+            260.626708984375,
+            19.232452392578125,
+            421.4659423828125,
+            291.2406921386719
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.53822922706604,
+          "bbox": [
+            95.67012023925781,
+            261.85443115234375,
+            238.5798797607422,
+            357.45648193359375
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 110,
+      "timestamp_sec": 11.0,
+      "person_count": 2,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.7420952916145325,
+          "bbox": [
+            260.21527099609375,
+            19.34588623046875,
+            421.59075927734375,
+            291.17242431640625
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.572765588760376,
+          "bbox": [
+            95.6948013305664,
+            261.7391357421875,
+            238.78738403320312,
+            357.469970703125
+          ]
+        }
+      ]
+    },
+    {
+      "frame_index": 115,
+      "timestamp_sec": 11.5,
+      "person_count": 2,
+      "ppe_count": 0,
+      "detections": [
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.7420952916145325,
+          "bbox": [
+            260.21527099609375,
+            19.34588623046875,
+            421.59075927734375,
+            291.17242431640625
+          ]
+        },
+        {
+          "model": "person",
+          "class_id": 0,
+          "class_name": "person",
+          "confidence": 0.572765588760376,
+          "bbox": [
+            95.6948013305664,
+            261.7391357421875,
+            238.78738403320312,
+            357.469970703125
+          ]
+        }
+      ]
+    }
+  ],
+  "rule": {
+    "required_ppe": [
+      "goggles",
+      "glove"
+    ],
+    "conf_threshold": 0.25,
+    "confirm_frames": 2,
+    "cooldown_sec": 5.0,
+    "associate_person": true
+  }
+}

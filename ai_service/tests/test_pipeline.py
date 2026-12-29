@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.detectors.pipeline import DetectionPipeline, load_image
 from app.schemas import Detection, FrameResult
+from app.rules.ppe_rule import PPERuleEngine, RuleConfig
 from app.utils.annotate import annotate_frame
 from app.utils.video import analyze_video
 
@@ -136,11 +137,19 @@ def test_video_analysis_and_annotated_video(tmp_path):
             )
 
     output_video = tmp_path / "annotated.mp4"
+    engine = PPERuleEngine(
+        RuleConfig(
+            required_ppe=["goggles"],
+            confirm_frames=2,
+            cooldown_sec=0,
+        )
+    )
     result = analyze_video(
         StubPipeline(),
         video_path,
         sample_every=2,
         save_video=output_video,
+        rule_engine=engine,
     )
     assert result["processed_frames"] == 4
     assert len(result["frames"]) == 4
@@ -150,6 +159,8 @@ def test_video_analysis_and_annotated_video(tmp_path):
     }
     assert output_video.exists()
     assert output_video.stat().st_size > 0
+    assert result["event_count"] == 3
+    assert result["events"][0]["violation_type"] == "no_goggles"
 
 
 def test_http_detect_image_and_health(monkeypatch):

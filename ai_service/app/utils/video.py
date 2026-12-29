@@ -17,8 +17,9 @@ def analyze_video(
     conf_person: float | None = None,
     include_ppe: bool = True,
     include_person: bool = True,
+    rule_engine: Any | None = None,
 ) -> dict:
-    """对视频抽样检测，可选保存带框视频，返回逐帧检测结果与统计。"""
+    """对视频抽样检测，可选保存带框视频，返回逐帧检测结果、违规事件与统计。"""
     import cv2
 
     path = Path(video_path)
@@ -51,6 +52,7 @@ def analyze_video(
         annotated_path = str(out_path)
 
     frames: list[dict] = []
+    events: list[dict] = []
     class_counts: dict[str, int] = {}
     processed = 0
     frame_index = 0
@@ -82,6 +84,12 @@ def analyze_video(
                     }
                 )
                 processed += 1
+                if rule_engine is not None:
+                    timestamp = round(frame_index / fps, 3) if fps else None
+                    for event in rule_engine.process_frame(
+                        result, frame_index=frame_index, timestamp=timestamp
+                    ):
+                        events.append(event.model_dump(mode="json"))
                 for detection in result.detections:
                     key = f"{detection.model}:{detection.class_name}"
                     class_counts[key] = class_counts.get(key, 0) + 1
@@ -105,5 +113,7 @@ def analyze_video(
         "processed_frames": processed,
         "class_counts": class_counts,
         "annotated_video": annotated_path,
+        "event_count": len(events),
+        "events": events,
         "frames": frames,
     }

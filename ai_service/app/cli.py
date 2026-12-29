@@ -7,6 +7,7 @@ from pathlib import Path
 
 from app.config import get_settings
 from app.detectors.pipeline import DetectionPipeline, load_image
+from app.rules.ppe_rule import PPERuleEngine, RuleConfig
 from app.utils.annotate import annotate_frame
 from app.utils.video import analyze_video
 
@@ -97,6 +98,56 @@ def command_video(args: argparse.Namespace) -> None:
         print("带框视频:", result["annotated_video"])
 
 
+def command_wear(args: argparse.Namespace) -> None:
+    settings = _build_settings(args)
+    required_ppe = [
+        item.strip() for item in args.required_ppe.split(",") if item.strip()
+    ]
+    config = RuleConfig(
+        required_ppe=required_ppe,
+        conf_threshold=(
+            args.conf_ppe if args.conf_ppe is not None else settings.ppe_conf
+        ),
+        confirm_frames=args.confirm_frames,
+        cooldown_sec=args.cooldown_sec,
+        lab_id=args.lab_id,
+        camera_id=args.camera_id,
+    )
+    pipeline = DetectionPipeline(settings)
+    engine = PPERuleEngine(config)
+    result = analyze_video(
+        pipeline,
+        args.video,
+        sample_every=args.sample_every,
+        max_frames=args.max_frames,
+        save_video=args.save_video,
+        conf_ppe=args.conf_ppe,
+        conf_person=args.conf_person,
+        rule_engine=engine,
+    )
+    result["rule"] = config.model_dump(exclude_none=True)
+    if args.json_out:
+        out_path = Path(args.json_out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(
+            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(
+            f"穿戴违规检测完成：抽样处理 {result['processed_frames']} 帧，"
+            f"确认违规事件 {result['event_count']} 条"
+        )
+        print("检测结果:", out_path)
+    else:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    for event in result["events"]:
+        print(
+            f"  事件：{event['violation_type']}，置信度 {event['confidence']:.2f}，"
+            f"track={event['track_id']}，frame={event['frame_index']}"
+        )
+    if result["annotated_video"]:
+        print("带框视频:", result["annotated_video"])
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="明安实验室 AI 检测服务命令行")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -120,6 +171,26 @@ def build_parser() -> argparse.ArgumentParser:
     video_parser.add_argument("--save-video", help="带框输出视频路径")
     _add_common_detection_args(video_parser)
     video_parser.set_defaults(func=command_video)
+
+    wear_parser = subparsers.add_parser("wear", help="视频穿戴违规检测（规则引擎）")
+    wear_parser.add_argument("video", help="视频路径")
+    wear_parser.add_argument(
+        "--required-ppe",
+        default="goggles,glove",
+        help="必戴装备，逗号分隔：goggles,glove,mask,shoes,helmet,coat",
+    )
+    wear_parser.add_argument("--confirm-frames", type=int, default=5)
+    wear_parser.add_argument("--cooldown-sec", type=float, default=30.0)
+    wear_parser.add_argument("--sample-every", type=int, default=5)
+    wear_parser.add_argument("--max-frames", type=int, default=None)
+    wear_parser.add_argument("--json-out", help="逐帧结果与违规事件 JSON 输出路径")
+    wear_parser.add_argument("--save-video", help="带框输出视频路径")
+    wear_parser.add_argument("--device", default=None, help="auto / cpu / 0")
+    wear_parser.add_argument("--conf-ppe", type=float, default=None)
+    wear_parser.add_argument("--conf-person", type=float, default=None)
+    wear_parser.add_argument("--lab-id", type=int, default=None)
+    wear_parser.add_argument("--camera-id", type=int, default=None)
+    wear_parser.set_defaults(func=command_wear)
     return parser
 
 

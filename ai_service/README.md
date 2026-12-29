@@ -14,7 +14,7 @@
 ai_service/
 ├─ app/
 │  ├─ main.py                 # FastAPI 推理服务入口
-│  ├─ cli.py                  # 命令行：models / image / video
+│  ├─ cli.py                  # 命令行：models / image / video / wear
 │  ├─ config.py               # 环境变量配置
 │  ├─ schemas.py              # 检测结果数据结构
 │  ├─ detectors/
@@ -22,6 +22,9 @@ ai_service/
 │  │  ├─ ppe_detector.py      # PPE 检测（best.pt，10 类）
 │  │  ├─ person_detector.py   # 人员检测（COCO yolov8n.pt，只要 person）
 │  │  └─ pipeline.py          # 双模型融合流水线
+│  ├─ rules/
+│  │  ├─ tracking.py          # 轻量 IoU 人员跟踪
+│  │  └─ ppe_rule.py          # 穿戴违规规则引擎（连续帧/冷却/事件）
 │  └─ utils/                  # 标注绘制、视频抽样分析
 ├─ dataset/data.yaml          # 10 类 PPE 数据配置（图片/标签不入库）
 ├─ models/                    # best.pt、yolov8n.pt 等权重（不入库）
@@ -30,7 +33,9 @@ ai_service/
 │  ├─ coco_to_yolo.py         # COCO 标注转 YOLO 格式
 │  ├─ train_trial.py          # 本地 CPU 小规模试跑
 │  └─ train_cloud.py          # 正式训练（本地/云端 GPU，支持参数与环境变量）
-├─ tests/test_pipeline.py
+├─ tests/
+│  ├─ test_pipeline.py
+│  └─ test_ppe_rules.py
 ├─ requirements.txt
 └─ requirements-dev.txt
 ```
@@ -85,6 +90,9 @@ python -m app.cli image ../test.jpg --json-out runs/demo/image.json --save runs/
 
 # 视频抽样检测（每 5 帧取 1 帧），输出逐帧 JSON 与带框视频
 python -m app.cli video ../demo.mp4 --sample-every 5 --json-out runs/demo/video.json --save-video runs/demo/annotated.mp4
+
+# 穿戴违规检测（规则引擎）：输出 event_count 和 events
+python -m app.cli wear runs/demo/demo_input.mp4 --required-ppe goggles,glove --confirm-frames 2 --cooldown-sec 5 --sample-every 5 --conf-ppe 0.25 --json-out runs/demo/wear.json --save-video runs/demo/wear.mp4
 ```
 
 也可以加 `--device cpu` 强制 CPU 推理，或 `--no-person` / `--no-ppe` 只跑单模型。
@@ -118,6 +126,19 @@ python -m app.cli video ../demo.mp4 --sample-every 5 --json-out runs/demo/video.
 ```
 
 `bbox` 为 `[x1, y1, x2, y2]` 像素坐标；`model` 区分人员检测与 PPE 检测。
+
+## 穿戴违规规则引擎（M3）
+
+`app/rules/ppe_rule.py` 实现 `PPERuleEngine`，逐帧消费检测结果并输出 `ViolationEvent`：
+
+- **规则映射**：`goggles→no_goggles`、`glove→no_glove`、`mask→no_mask`、`shoes→no_shoes`、`helmet→no_helmet`、`coat→no_coat`；`required_ppe` 为空时不限装备类别。
+- **连续帧确认**：同一人员（按跟踪 ID）的同一违规连续出现 `confirm_frames` 个已处理帧才确认事件；中间断开则重新计数。注意这是“已处理帧”，配合视频抽帧时实际原始帧数会更多。
+- **冷却去重**：同一人员同一违规在 `cooldown_sec` 秒内不重复产出事件；冷却结束仍在违规可再次产出。
+- **人员关联**：`app/rules/tracking.py` 用 IoU 为人员框分配稳定 `track_id`；PPE 负类框按中心点/重叠关联到最近人员。未检测到人员时仍可产出事件，`track_id=None`。
+- **配置来源**：`RuleConfig.from_backend_dict(rule)` 可直接把后端 `detect_rule` 的一条记录（`id/lab_id/camera_id/required_ppe/conf_threshold/confirm_frames/cooldown_sec`）转为规则配置。
+- **事件字段**：`violation_type`、`ppe_code`、`confidence`、`bbox`、`person_bbox`、`track_id`、`frame_index`、`timestamp_sec`、`rule_id/lab_id/camera_id`、`occurred_at`。
+
+当前模型实测中，穿戴规则围绕 **goggles / glove**（`goggles`、`no_goggles`、`glove`、`no_glove`）使用；`mask/helmet/shoes` 等类别在当前 M2 模型中无有效检测效果，规则虽支持这些映射，但需补数据并重新训练后才建议演示。
 
 ## 正式训练
 
@@ -171,4 +192,4 @@ cd ai_service
 python -m pytest -q
 ```
 
-测试使用假检测器验证双模型融合、开关参数、标注绘制、视频抽样、API 与 JSON 序列化，不依赖 GPU。
+测试使用假检测器验证双模型融合、开关参数、标注绘制、视频抽样、API 与 JSON 序列化，以及规则引擎的连续帧确认、冷却、重置、置信度过滤、多人跟踪和事件输出，不依赖 GPU。
