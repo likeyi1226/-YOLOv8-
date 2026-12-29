@@ -1,0 +1,8 @@
+演示数据完成：users 新增 1，labs 新增 0，cameras 新增 0，detect_rules 新增 1，violations 新增 7，rectification_orders 新增 3，rectification_logs 新增 9，point_logs 新增 4，notifications 新增 16，access_registrations 新增 2
+演示账号：admin/admin123（系统管理员）、labadmin/labadmin123（实验室管理员）、student/student123（李培强）、student2/student123（王小明）
+提示：脚本可重复执行；已存在的演示数据不会重复创建或重复扣分。
+
+--- second run ---
+演示数据完成：users 新增 0，labs 新增 0，cameras 新增 0，detect_rules 新增 0，violations 新增 0，rectification_orders 新增 0，rectification_logs 新增 0，point_logs 新增 0，notifications 新增 0，access_registrations 新增 0
+演示账号：admin/admin123（系统管理员）、labadmin/labadmin123（实验室管理员）、student/student123（李培强）、student2/student123（王小明）
+提示：脚本可重复执行；已存在的演示数据不会重复创建或重复扣分。

@@ -20,8 +20,8 @@
 - [x] **M8 实验室准入登记**
 - [x] **M9 告警通知**
 - [x] **M10 统计分析与报表**
-- [ ] **M11 系统测试、演示数据与交付** ← 下一步
-- [ ] M12 论文与答辩
+- [x] **M11 系统测试、演示数据与交付**
+- [ ] **M12 论文与答辩** ← 下一步
 
 ## 目录结构
 
@@ -43,8 +43,9 @@ lab-safety/
 │  ├─ requirements.txt
 │  └─ .env.example
 ├─ frontend/               # Vue 3 + Vite 管理端
+├─ scripts/                # 一键启动脚本（start_all.ps1）
 ├─ database/init.sql       # MySQL 建库建表脚本
-├─ storage/                # 运行期文件（抓拍图、上传文件）
+├─ storage/                # 运行期文件（抓拍图、上传文件）、demo/ 演示抓拍素材、sample.mp4 演示视频
 └─ docs/
 ```
 
@@ -78,6 +79,7 @@ pip install -r requirements.txt
 Copy-Item .env.example .env
 # 编辑 .env，确认 DATABASE_URL 与上面的数据库账号一致
 python -m app.scripts.seed
+python -m app.scripts.seed_demo   # 可选：写入演示数据（实验室/摄像头/规则/示例违规等）
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
@@ -101,8 +103,40 @@ pnpm dev
 | admin | admin123 | 系统管理员 |
 | labadmin | labadmin123 | 实验室管理员 |
 | student | student123 | 学生（李培强） |
+| student2 | student123 | 学生（王小明，运行 `seed_demo` 后创建） |
 
 > 以上仅用于本地开发演示；登录后可在右上角菜单修改密码，生产环境不要使用默认口令。
+
+## 一键启动与演示数据（M11）
+
+- 启动脚本（Windows PowerShell，会跳过已经监听的端口）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start_all.ps1
+# 没有 AI 环境时只启动后端和前端
+powershell -ExecutionPolicy Bypass -File scripts\start_all.ps1 -NoAi
+# 仅查看将执行的命令，不实际启动
+powershell -ExecutionPolicy Bypass -File scripts\start_all.ps1 -DryRun
+```
+
+- 脚本默认后端使用 `backend\.venv\Scripts\python.exe`；AI 服务依次尝试环境变量 `LAB_AI_PYTHON`、`ai_service\.venv\Scripts\python.exe`、仓库同级的 `yolo_env\Scripts\python.exe`，也可用 `-AiPython <python.exe>` 指定；前端使用 PATH 中的 `pnpm`（可用 `-PnpmCommand` 指定）。
+- 演示数据脚本（幂等，可重复执行；首次会生成 1 个账号、1 个实验室、2 个摄像头/规则、7 条演示违规、3 张不同状态整改单、积分台账、16 条通知、2 条准入记录）：
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m app.scripts.seed_demo
+```
+
+  `seed_demo` 在基础 `seed` 之上创建，演示违规的备注以 `[M11演示]` 开头，演示抓拍图来自 `storage/demo/evidence_intrusion.jpg`（脚本会复制到 `storage/snapshots/demo/` 供 `/media` 访问）；低分演示状态以 `[M11演示]` 积分台账/预警通知标记。
+- 8 模块端到端演示脚本（要求后端已启动并执行过 `seed_demo`）：
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m app.scripts.e2e_demo
+```
+
+  脚本依次验证：准入申请/审批/签到 → 模拟 AI 上报穿戴违规与入侵 → 抓拍 `/media` 可访问、管理员确认绑定/忽略 → 自动生成整改单并完成开始/提交/复核 → 自动扣分与积分台账 → 通知未读数/内容/标记已读 → 统计分析总览与 CSV/XLSX 导出，全部通过后退出码为 0。脚本通过后端内部接口模拟 AI 上报；真实 YOLO 检测可结合 `ai_service/models/best.pt` + `yolov8n.pt` 在“实时监控”页播放 `storage/sample.mp4` 演示（权重不入 Git，需按 M2 文档训练或放置）。
+- 系统测试用例、演示脚本说明与论文素材（功能结构图、运行截图索引）见 `docs/M11-系统测试、演示数据与交付.md`。
 
 ## AI 检测服务（M2 已完成）
 

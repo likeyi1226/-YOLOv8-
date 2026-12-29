@@ -159,7 +159,7 @@ onMounted(loadHealth)
         <p class="eyebrow">项目工作台</p>
         <h2>欢迎回来，{{ auth.user?.real_name || auth.user?.username }}</h2>
         <p class="welcome-desc">
-          当前角色：{{ roleLabels[auth.role] || auth.role }}。系统已开放实时监控、违规记录、整改复查、安全积分、实验室准入、消息通知与统计分析，后续将开展系统测试与交付。
+          当前角色：{{ roleLabels[auth.role] || auth.role }}。系统全部功能模块已开放，当前处于系统测试、演示数据与交付阶段。
         </p>
       </div>
       <div class="health-pill" :class="{ danger: !health && !loadingHealth }">
@@ -247,10 +247,13 @@ onMounted(loadHealth)
               告警通知（已完成）
             </el-timeline-item>
             <el-timeline-item timestamp="M10" type="primary">
-              统计分析与报表（当前）
+              统计分析与报表（已完成）
             </el-timeline-item>
-            <el-timeline-item timestamp="M11+" type="info">
-              系统测试、演示数据与交付
+            <el-timeline-item timestamp="M11" type="primary">
+              系统测试、演示数据与交付（当前）
+            </el-timeline-item>
+            <el-timeline-item timestamp="M12+" type="info">
+              毕业论文与答辩
             </el-timeline-item>
           </el-timeline>
         </el-card>

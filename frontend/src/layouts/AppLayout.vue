@@ -154,7 +154,7 @@ onUnmounted(() => notifications.stopPolling())
           <span>{{ item.label }}</span>
         </el-menu-item>
       </el-menu>
-      <div class="aside-footer">M1–M10 · 监测整改分析闭环</div>
+      <div class="aside-footer">M1–M11 · 系统测试与交付</div>
     </el-aside>
 
     <el-container>
