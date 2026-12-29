@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 720
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     storage_dir: Path = REPO_ROOT / "storage"
+    internal_api_token: str = "lab-safety-internal-token"
     sql_echo: bool = False
 
     @property

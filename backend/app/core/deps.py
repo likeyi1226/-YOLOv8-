@@ -1,8 +1,9 @@
 """FastAPI 公共依赖：当前用户、角色校验。"""
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.models import User
@@ -53,3 +54,15 @@ def require_roles(*roles: str):
         return current_user
 
     return dependency
+
+
+def require_internal_token(
+    x_internal_token: str | None = Header(default=None, alias="X-Internal-Token"),
+) -> None:
+    """AI 服务内部上报接口校验；令牌来自 INTERNAL_API_TOKEN。"""
+    settings = get_settings()
+    if not x_internal_token or x_internal_token != settings.internal_api_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="内部接口令牌无效",
+        )

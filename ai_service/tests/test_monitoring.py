@@ -1,10 +1,14 @@
 import time
+import json
+import urllib.request
+from dataclasses import replace
 
 import cv2
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from app.config import get_settings
 from app.monitoring import MonitorSession, MonitorStartRequest
 from app.schemas import Detection, FrameResult
 
@@ -62,6 +66,7 @@ def _rule():
 def _request(video_path):
     return MonitorStartRequest(
         camera_id=880,
+        lab_id=1,
         stream_url=str(video_path),
         source_type="file",
         loop=True,
@@ -91,6 +96,59 @@ def test_monitor_session_produces_frames_events_and_snapshot(tmp_path):
     finally:
         session.stop()
     assert session.running is False
+
+
+def test_monitor_session_saves_snapshot_and_reports(monkeypatch, tmp_path):
+    video_path = _make_video(tmp_path)
+    stub = StubPipeline()
+    stub.settings = replace(
+        get_settings(),
+        storage_dir=tmp_path,
+        backend_url="http://backend.test",
+        internal_api_token="secret-token",
+        report_violations=True,
+    )
+    captured = []
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return b"{}"
+
+    def fake_urlopen(request, timeout=None):
+        captured.append(
+            {
+                "url": request.full_url,
+                "body": json.loads(request.data.decode("utf-8")),
+            }
+        )
+        return FakeResponse()
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    session = MonitorSession(
+        _request(video_path), pipeline=stub, report_violations=True
+    )
+    try:
+        session.start()
+        deadline = time.time() + 6
+        while session.event_count() == 0 and time.time() < deadline:
+            time.sleep(0.05)
+        assert session.event_count() >= 1
+        event = session.events()[0]
+        assert event["snapshot_path"].startswith("snapshots/")
+        assert (tmp_path / event["snapshot_path"]).exists()
+        assert captured, "expected backend report"
+        assert captured[0]["url"] == "http://backend.test/api/v1/internal/violations"
+        assert captured[0]["body"]["type"] == "intrusion"
+        assert captured[0]["body"]["lab_id"] == 1
+        assert captured[0]["body"]["camera_id"] == 880
+    finally:
+        session.stop()
 
 
 def test_monitor_api_end_to_end(monkeypatch, tmp_path):

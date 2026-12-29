@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   ArrowDown,
+  Document,
   House,
   Lock,
   Monitor,
@@ -29,6 +30,7 @@ const menuItems = computed(() => {
       { path: '/cameras', label: '摄像头管理', icon: VideoCamera },
       { path: '/monitor', label: '实时监控', icon: Monitor },
       { path: '/rules', label: '检测规则', icon: Setting },
+      { path: '/violations', label: '违规记录', icon: Document },
     )
   }
   return items
@@ -120,7 +122,7 @@ function handleCommand(command) {
           <span>{{ item.label }}</span>
         </el-menu-item>
       </el-menu>
-      <div class="aside-footer">M1–M4 · 基础配置与实时监控</div>
+      <div class="aside-footer">M1–M5 · 监测与违规记录</div>
     </el-aside>
 
     <el-container>

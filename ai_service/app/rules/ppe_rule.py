@@ -90,6 +90,7 @@ class ViolationEvent(BaseModel):
     lab_id: int | None = None
     camera_id: int | None = None
     source: str = "ppe"
+    snapshot_path: str | None = None
     occurred_at: datetime = Field(default_factory=datetime.now)
 
 

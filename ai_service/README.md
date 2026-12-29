@@ -160,6 +160,22 @@ python -m app.cli wear runs/demo/demo_input.mp4 --required-ppe goggles,glove --c
 - `stream_url` 为相对路径时，会依次尝试当前目录、仓库根目录、`ai_service/` 目录解析；本地演示视频放在 `storage/sample.mp4`。
 - 首次监控会懒加载两个模型，页面会显示“正在加载模型/连接视频流”；模型加载完成后本机实测约 10fps 运行。
 
+## 抓拍与违规上报（M5）
+
+- `app/reporting.py` 的 `ViolationReporter` 在监控会话产出事件时：
+  - 把当前带检测框/围栏的 JPEG 保存到 `storage/snapshots/YYYYMMDD/HHMMSS_cam{id}_{类型}_{短ID}.jpg`；
+  - 把事件补上 `snapshot_path`，并 `POST {LAB_BACKEND_URL}/api/v1/internal/violations` 上报后端；
+  - 上报失败不会中断监控线程，错误累计到 `/monitor/status/{id}` 的 `report_errors` 与 `last_report_error`。
+- 事件 JSON（`/monitor/events/{id}`）中新增 `snapshot_path`，可配合后端 `/media/{snapshot_path}` 查看抓拍。
+- 相关环境变量：
+
+| 环境变量 | 默认值 | 说明 |
+|---|---|---|
+| `LAB_BACKEND_URL` | `http://127.0.0.1:8000` | 后端地址 |
+| `LAB_INTERNAL_TOKEN` | `lab-safety-internal-token` | 后端内部接口令牌（需与后端 `INTERNAL_API_TOKEN` 一致） |
+| `LAB_REPORT_VIOLATIONS` | `1` | 是否开启抓拍上报（`0` 关闭） |
+| `LAB_STORAGE_DIR` | 仓库根目录 `storage` | 抓拍存储根目录 |
+
 ## 正式训练
 
 数据准备（已有 `dataset/` 可跳过）：
@@ -212,4 +228,4 @@ cd ai_service
 python -m pytest -q
 ```
 
-测试使用假检测器验证双模型融合、开关参数、标注绘制、视频抽样、API 与 JSON 序列化，规则引擎的连续帧确认、冷却、重置、置信度过滤、多人跟踪和事件输出，以及入侵围栏判断、监控会话/接口、快照与事件输出，不依赖 GPU。
+测试使用假检测器验证双模型融合、开关参数、标注绘制、视频抽样、API 与 JSON 序列化，规则引擎的连续帧确认、冷却、重置、置信度过滤、多人跟踪和事件输出，入侵围栏判断、监控会话/接口、快照与事件输出，以及抓拍存档与后台上报（mock HTTP），不依赖 GPU。

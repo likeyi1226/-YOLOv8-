@@ -9,10 +9,11 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from app.config import AI_DIR
+from app.config import AI_DIR, get_settings
 from app.detectors.pipeline import DetectionPipeline
 from app.rules.intrusion_rule import IntrusionRuleEngine
 from app.rules.ppe_rule import PPERuleEngine, RuleConfig
+from app.reporting import ViolationReporter
 from app.utils.annotate import annotate_frame, draw_danger_zone
 
 
@@ -40,6 +41,7 @@ class MonitorSession:
         request: MonitorStartRequest,
         *,
         pipeline: DetectionPipeline | None = None,
+        report_violations: bool | None = None,
     ) -> None:
         self.request = request
         self.camera_id = request.camera_id
@@ -56,6 +58,12 @@ class MonitorSession:
             rule_payload.setdefault("lab_id", self.lab_id)
         self.config = RuleConfig.from_backend_dict(rule_payload)
         self.pipeline = pipeline or DetectionPipeline()
+        self.settings = getattr(self.pipeline, "settings", None) or get_settings()
+        if report_violations is None:
+            report_violations = self.settings.report_violations
+        self.reporter = ViolationReporter(self.settings) if report_violations else None
+        self._report_errors = 0
+        self._last_report_error: str | None = None
         self.ppe_engine = PPERuleEngine(self.config)
         self.intrusion_engine = IntrusionRuleEngine(self.config)
         self._source = self._resolve_source()
@@ -201,19 +209,26 @@ class MonitorSession:
                 result, frame_index=frame_index, timestamp=timestamp
             )
         )
+        ok, buffer = cv2.imencode(
+            ".jpg", annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 80]
+        )
+        if not ok:
+            return
         if new_events:
+            jpeg_bytes = buffer.tobytes()
+            for event in new_events:
+                if self.reporter is not None:
+                    try:
+                        self.reporter.report_event(event, jpeg_bytes)
+                    except Exception as exc:  # noqa: BLE001
+                        self._report_errors += 1
+                        self._last_report_error = str(exc)
             with self._events_lock:
                 self._events.extend(
                     event.model_dump(mode="json") for event in new_events
                 )
                 if len(self._events) > 500:
                     self._events = self._events[-500:]
-
-        ok, buffer = cv2.imencode(
-            ".jpg", annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 80]
-        )
-        if not ok:
-            return
         with self._cond:
             self._latest_jpeg = buffer.tobytes()
             if raw_ok:
@@ -254,6 +269,8 @@ class MonitorSession:
             "frame_count": self._frame_count,
             "fps": self._fps,
             "event_count": self.event_count(),
+            "report_errors": self._report_errors,
+            "last_report_error": self._last_report_error,
             "error": self._error,
             "started_at": (
                 datetime.fromtimestamp(self._started_at).isoformat(timespec="seconds")

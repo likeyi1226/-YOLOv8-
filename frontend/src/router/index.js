@@ -49,6 +49,12 @@ const routes = [
         component: () => import('@/views/RulesView.vue'),
         meta: { title: '检测规则', roles: ['admin', 'lab_admin'] },
       },
+      {
+        path: 'violations',
+        name: 'violations',
+        component: () => import('@/views/ViolationsView.vue'),
+        meta: { title: '违规记录', roles: ['admin', 'lab_admin'] },
+      },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/dashboard' },

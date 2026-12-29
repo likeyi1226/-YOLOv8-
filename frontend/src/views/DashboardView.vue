@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
+  Document,
   OfficeBuilding,
   Setting,
   User,
@@ -46,6 +47,13 @@ const quickCards = computed(() => {
       path: '/rules',
       icon: Setting,
       color: '#7c6ee6',
+    },
+    {
+      title: '违规记录',
+      desc: '查看抓拍证据，人工确认并指派责任人',
+      path: '/violations',
+      icon: Document,
+      color: '#f56c6c',
     },
   ]
 })
@@ -142,10 +150,13 @@ onMounted(loadHealth)
               穿戴违规规则引擎（已完成）
             </el-timeline-item>
             <el-timeline-item timestamp="M4" type="primary">
-              危险区域入侵检测 + 实时监控（当前）
+              危险区域入侵检测 + 实时监控（已完成）
             </el-timeline-item>
-            <el-timeline-item timestamp="M5+" type="info">
-              抓拍入库、整改闭环、积分与报表
+            <el-timeline-item timestamp="M5" type="primary">
+              抓拍取证 + 违规记录（当前）
+            </el-timeline-item>
+            <el-timeline-item timestamp="M6+" type="info">
+              整改闭环、积分与报表
             </el-timeline-item>
           </el-timeline>
         </el-card>

@@ -56,6 +56,23 @@ class Settings:
     video_sample_every: int = field(
         default_factory=lambda: max(1, _env_int("LAB_VIDEO_SAMPLE_EVERY", 5))
     )
+    storage_dir: Path = field(
+        default_factory=lambda: _env_path("LAB_STORAGE_DIR", AI_DIR.parent / "storage")
+    )
+    backend_url: str = field(
+        default_factory=lambda: os.getenv(
+            "LAB_BACKEND_URL", "http://127.0.0.1:8000"
+        ).rstrip("/")
+    )
+    internal_api_token: str = field(
+        default_factory=lambda: os.getenv(
+            "LAB_INTERNAL_TOKEN", "lab-safety-internal-token"
+        )
+    )
+    report_violations: bool = field(
+        default_factory=lambda: os.getenv("LAB_REPORT_VIOLATIONS", "1").lower()
+        not in ("0", "false", "no", "off")
+    )
 
 
 @lru_cache

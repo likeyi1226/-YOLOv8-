@@ -4,6 +4,7 @@ import os
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["ENVIRONMENT"] = "test"
 os.environ["JWT_SECRET_KEY"] = "test-only-secret-key-for-pytest-32bytes"
+os.environ["INTERNAL_API_TOKEN"] = "test-internal-token"
 
 import pytest
 from fastapi.testclient import TestClient

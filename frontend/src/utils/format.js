@@ -27,6 +27,18 @@ export const violationLabels = {
   no_coat: '未穿实验服',
 }
 
+export const violationStatusLabels = {
+  pending: '待确认',
+  confirmed: '已确认',
+  ignored: '已忽略',
+}
+
+export const sourceLabels = {
+  ppe: '穿戴检测',
+  intrusion: '危险区域入侵',
+  access: '准入异常',
+}
+
 export function formatTime(value) {
   if (!value) return '—'
   return String(value).replace('T', ' ').slice(0, 19)
