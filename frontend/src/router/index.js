@@ -1,14 +1,85 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
 const routes = [
   {
-    path: '/',
-    name: 'home',
-    component: () => import('../views/HomeView.vue'),
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/LoginView.vue'),
+    meta: { public: true, title: '登录' },
   },
+  {
+    path: '/',
+    component: () => import('@/layouts/AppLayout.vue'),
+    redirect: '/dashboard',
+    children: [
+      {
+        path: 'dashboard',
+        name: 'dashboard',
+        component: () => import('@/views/DashboardView.vue'),
+        meta: { title: '工作台' },
+      },
+      {
+        path: 'users',
+        name: 'users',
+        component: () => import('@/views/UsersView.vue'),
+        meta: { title: '用户管理', roles: ['admin', 'lab_admin'] },
+      },
+      {
+        path: 'labs',
+        name: 'labs',
+        component: () => import('@/views/LabsView.vue'),
+        meta: { title: '实验室管理', roles: ['admin', 'lab_admin'] },
+      },
+      {
+        path: 'cameras',
+        name: 'cameras',
+        component: () => import('@/views/CamerasView.vue'),
+        meta: { title: '摄像头管理', roles: ['admin', 'lab_admin'] },
+      },
+      {
+        path: 'rules',
+        name: 'rules',
+        component: () => import('@/views/RulesView.vue'),
+        meta: { title: '检测规则', roles: ['admin', 'lab_admin'] },
+      },
+    ],
+  },
+  { path: '/:pathMatch(.*)*', redirect: '/dashboard' },
 ]
 
-export default createRouter({
+const router = createRouter({
   history: createWebHistory(),
   routes,
 })
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  document.title = to.meta.title
+    ? `${to.meta.title} · 明安实验室安全行为智能监测系统`
+    : '明安实验室安全行为智能监测系统'
+
+  if (to.meta.public) {
+    if (to.path === '/login' && auth.isAuthenticated) {
+      return '/dashboard'
+    }
+    return true
+  }
+  if (!auth.isAuthenticated) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
+  if (!auth.user) {
+    try {
+      await auth.fetchMe()
+    } catch {
+      auth.logout()
+      return '/login'
+    }
+  }
+  if (to.meta.roles && !to.meta.roles.includes(auth.role)) {
+    return '/dashboard'
+  }
+  return true
+})
+
+export default router
