@@ -82,6 +82,15 @@ const routes = [
           roles: ['admin', 'lab_admin', 'student'],
         },
       },
+      {
+        path: 'notifications',
+        name: 'notifications',
+        component: () => import('@/views/NotificationsView.vue'),
+        meta: {
+          title: '消息中心',
+          roles: ['admin', 'lab_admin', 'student'],
+        },
+      },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/dashboard' },

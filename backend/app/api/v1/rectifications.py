@@ -24,6 +24,11 @@ from app.schemas.rectification import (
     RectificationStartRequest,
     RectificationSubmitRequest,
 )
+from app.services.notifications import (
+    create_notification,
+    notify_lab_managers,
+    violation_type_label,
+)
 from app.services.permissions import ensure_lab_manageable, managed_lab_ids
 
 router = APIRouter(prefix="/rectifications", tags=["整改复查"])
@@ -206,6 +211,20 @@ def _detail(db: Session, order: RectificationOrder) -> RectificationDetailOut:
     return _build_outs(db, [order], detail=True)[0]
 
 
+def _notification_context(
+    db: Session, order: RectificationOrder, violation: ViolationRecord
+) -> tuple[str, str, str]:
+    """返回（实验室名称、违规类型中文、责任人名称）供通知文案使用。"""
+    lab = db.get(Lab, violation.lab_id)
+    lab_name = lab.name if lab is not None else f"实验室#{violation.lab_id}"
+    label = violation_type_label(violation.type)
+    assignee = db.get(User, order.assignee_id) if order.assignee_id else None
+    assignee_name = (
+        (assignee.real_name or assignee.username) if assignee is not None else "责任人"
+    )
+    return lab_name, label, assignee_name
+
+
 @router.get("", response_model=Page[RectificationOut], summary="整改单列表")
 def list_rectifications(
     page: int = Query(1, ge=1),
@@ -289,6 +308,8 @@ def assign_rectification(
     data = payload.model_dump(exclude_unset=True)
     if not data:
         raise HTTPException(status_code=400, detail="没有需要更新的内容")
+    old_assignee_id = order.assignee_id
+    old_deadline = order.deadline
     remark_parts = []
     action = "assign"
     if "assignee_id" in data:
@@ -316,6 +337,43 @@ def assign_rectification(
             remark="；".join(remark_parts) or None,
         )
     )
+    if order.assignee_id is not None:
+        lab_name, label, assignee_name = _notification_context(
+            db, order, violation
+        )
+        deadline_text = (
+            order.deadline.strftime("%Y-%m-%d %H:%M")
+            if order.deadline
+            else "未设置"
+        )
+        if order.assignee_id != old_assignee_id:
+            create_notification(
+                db,
+                user_id=order.assignee_id,
+                title="新的整改任务",
+                content=(
+                    f"您有新的整改任务：整改单 {order.order_no}"
+                    f"（{label}，实验室「{lab_name}」），"
+                    f"请于 {deadline_text} 前完成整改并提交复核。"
+                ),
+                type="rectification",
+                biz_id=f"rectification:{order.id}",
+            )
+        elif (
+            order.deadline != old_deadline
+            and order.assignee_id != current_user.id
+        ):
+            create_notification(
+                db,
+                user_id=order.assignee_id,
+                title="整改截止时间调整",
+                content=(
+                    f"整改单 {order.order_no}（{label}）的截止时间"
+                    f"已调整为 {deadline_text}，请及时处理。"
+                ),
+                type="rectification",
+                biz_id=f"rectification:{order.id}",
+            )
     db.commit()
     db.refresh(order)
     return _detail(db, order)
@@ -345,6 +403,19 @@ def start_rectification(
             action="start",
             remark=payload.remark,
         )
+    )
+    lab_name, label, assignee_name = _notification_context(db, order, violation)
+    notify_lab_managers(
+        db,
+        violation.lab_id,
+        title="整改已开始处理",
+        content=(
+            f"整改单 {order.order_no}（{label}，实验室「{lab_name}」）"
+            f"已由 {assignee_name} 开始处理。"
+        ),
+        type="rectification",
+        biz_id=f"rectification:{order.id}",
+        exclude_user_id=current_user.id,
     )
     db.commit()
     db.refresh(order)
@@ -379,6 +450,19 @@ def submit_rectification(
             action="rectify",
             remark=payload.remark,
         )
+    )
+    lab_name, label, assignee_name = _notification_context(db, order, violation)
+    notify_lab_managers(
+        db,
+        violation.lab_id,
+        title="整改待复核",
+        content=(
+            f"整改单 {order.order_no}（{label}，实验室「{lab_name}」）"
+            f"已由 {assignee_name} 提交整改措施，请及时复核。"
+        ),
+        type="rectification",
+        biz_id=f"rectification:{order.id}",
+        exclude_user_id=current_user.id,
     )
     db.commit()
     db.refresh(order)
@@ -419,6 +503,37 @@ def review_rectification(
             remark=payload.comment,
         )
     )
+    if order.assignee_id is not None and order.assignee_id != current_user.id:
+        lab_name, label, assignee_name = _notification_context(
+            db, order, violation
+        )
+        comment_text = (
+            f"复核意见：{payload.comment}。" if payload.comment else ""
+        )
+        if payload.approved:
+            create_notification(
+                db,
+                user_id=order.assignee_id,
+                title="整改复核通过",
+                content=(
+                    f"整改单 {order.order_no}（{label}，实验室「{lab_name}」）"
+                    f"已复核通过，感谢配合。{comment_text}"
+                ),
+                type="rectification",
+                biz_id=f"rectification:{order.id}",
+            )
+        else:
+            create_notification(
+                db,
+                user_id=order.assignee_id,
+                title="整改复核驳回",
+                content=(
+                    f"整改单 {order.order_no}（{label}，实验室「{lab_name}」）"
+                    f"复核未通过，请修改整改措施后重新提交。{comment_text}"
+                ),
+                type="rectification",
+                biz_id=f"rectification:{order.id}",
+            )
     db.commit()
     db.refresh(order)
     return _detail(db, order)

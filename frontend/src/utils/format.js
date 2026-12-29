@@ -25,6 +25,7 @@ export const violationLabels = {
   no_shoes: '未穿防护鞋',
   no_helmet: '未佩戴安全帽',
   no_coat: '未穿实验服',
+  unauthorized_entry: '未登记进入实验室',
 }
 
 export const violationStatusLabels = {

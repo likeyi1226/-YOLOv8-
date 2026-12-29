@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
+  Bell,
   Calendar,
   Coin,
   Document,
@@ -43,6 +44,13 @@ const quickCards = computed(() => {
         path: '/access',
         icon: Calendar,
         color: '#409eff',
+      },
+      {
+        title: '消息中心',
+        desc: '查看整改、积分预警等站内通知',
+        path: '/notifications',
+        icon: Bell,
+        color: '#7c6ee6',
       },
     ]
   }
@@ -103,6 +111,13 @@ const quickCards = computed(() => {
       icon: Calendar,
       color: '#409eff',
     },
+    {
+      title: '消息中心',
+      desc: '查看整改待复核、逾期提醒等站内通知',
+      path: '/notifications',
+      icon: Bell,
+      color: '#7c6ee6',
+    },
   ]
 })
 
@@ -128,7 +143,7 @@ onMounted(loadHealth)
         <p class="eyebrow">项目工作台</p>
         <h2>欢迎回来，{{ auth.user?.real_name || auth.user?.username }}</h2>
         <p class="welcome-desc">
-          当前角色：{{ roleLabels[auth.role] || auth.role }}。系统已开放实时监控、违规记录、整改复查、安全积分与实验室准入，后续将接入通知与报表。
+          当前角色：{{ roleLabels[auth.role] || auth.role }}。系统已开放实时监控、违规记录、整改复查、安全积分、实验室准入与消息通知，后续将接入统计报表。
         </p>
       </div>
       <div class="health-pill" :class="{ danger: !health && !loadingHealth }">
@@ -189,7 +204,7 @@ onMounted(loadHealth)
               项目骨架、数据库与种子数据
             </el-timeline-item>
             <el-timeline-item timestamp="M1" type="primary">
-              登录认证、角色权限与基础配置（当前）
+              登录认证、角色权限与基础配置（已完成）
             </el-timeline-item>
             <el-timeline-item timestamp="M2" type="info">
               模型训练与检测推理封装（已完成）
@@ -210,10 +225,13 @@ onMounted(loadHealth)
               人员安全积分（已完成）
             </el-timeline-item>
             <el-timeline-item timestamp="M8" type="primary">
-              实验室准入登记（当前）
+              实验室准入登记（已完成）
             </el-timeline-item>
-            <el-timeline-item timestamp="M9+" type="info">
-              告警通知与统计报表
+            <el-timeline-item timestamp="M9" type="primary">
+              告警通知（当前）
+            </el-timeline-item>
+            <el-timeline-item timestamp="M10+" type="info">
+              统计报表、系统测试与交付
             </el-timeline-item>
           </el-timeline>
         </el-card>

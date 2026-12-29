@@ -262,7 +262,10 @@ def test_point_rules_students_summary_and_low_warning(
         )
         assert count == 1
         notice = db.scalar(
-            select(Notification).where(Notification.user_id == student_id)
+            select(Notification).where(
+                Notification.user_id == student_id,
+                Notification.type == "points",
+            )
         )
         assert notice.title == "安全积分预警"
         assert "46" in notice.content

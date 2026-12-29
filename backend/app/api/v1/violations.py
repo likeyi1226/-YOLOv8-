@@ -12,6 +12,7 @@ from app.schemas.violation import ViolationConfirm, ViolationIgnore, ViolationOu
 from app.services.permissions import ensure_lab_manageable, managed_lab_ids
 from app.services.points import apply_violation_deduction
 from app.services.rectifications import ensure_rectification_order
+from app.services.notifications import notify_violation_confirmed
 
 router = APIRouter(prefix="/violations", tags=["违规记录"])
 
@@ -196,8 +197,22 @@ def confirm_violation(
     record.status = "confirmed"
     record.confirmed_by = current_user.id
     record.confirmed_at = datetime.now()
-    ensure_rectification_order(db, record, current_user.id)
-    apply_violation_deduction(db, record, current_user.id)
+    order = ensure_rectification_order(db, record, current_user.id)
+    point_log = apply_violation_deduction(db, record, current_user.id)
+    should_notify = (
+        record.user_id is not None
+        and (
+            old_status != "confirmed"
+            or (old_user_id is None and record.user_id is not None)
+        )
+    )
+    if should_notify and order.assignee_id == record.user_id:
+        notify_violation_confirmed(
+            db,
+            record,
+            order,
+            deducted_points=abs(point_log.change_value) if point_log else 0,
+        )
     db.commit()
     db.refresh(record)
     return build_violation_out(db, record)

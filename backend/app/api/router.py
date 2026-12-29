@@ -7,6 +7,7 @@ from app.api.v1 import (
     health,
     internal,
     labs,
+    notifications,
     points,
     rectifications,
     rules,
@@ -26,3 +27,4 @@ api_router.include_router(internal.router)
 api_router.include_router(rectifications.router)
 api_router.include_router(points.router)
 api_router.include_router(access_registrations.router)
+api_router.include_router(notifications.router)

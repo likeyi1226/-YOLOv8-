@@ -12,6 +12,7 @@ from app.models import (
     User,
     ViolationRecord,
 )
+from app.services.notifications import notify_rectification_overdue_orders
 
 
 def _maybe_notify_low_points(
@@ -163,9 +164,11 @@ def settle_overdue_points(db: Session) -> dict:
             f"order:{order.id}",
             f"整改单 {order.order_no} 逾期未整改（{description}）",
         )
+    overdue_notifications = notify_rectification_overdue_orders(db)
     db.commit()
     return {
         "settled_orders": settled,
         "skipped_orders": skipped,
         "deducted_points": total_deducted,
+        "overdue_notifications": overdue_notifications,
     }

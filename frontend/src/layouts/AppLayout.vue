@@ -1,9 +1,10 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   ArrowDown,
+  Bell,
   Calendar,
   Coin,
   Document,
@@ -18,11 +19,13 @@ import {
 } from '@element-plus/icons-vue'
 import http from '@/api/http'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificationStore } from '@/stores/notifications'
 import { getErrorMessage, roleLabels } from '@/utils/format'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const notifications = useNotificationStore()
 
 const menuItems = computed(() => {
   const items = [{ path: '/dashboard', label: '工作台', icon: House }]
@@ -51,6 +54,7 @@ const menuItems = computed(() => {
     label: auth.role === 'student' ? '准入登记' : '准入审批',
     icon: Calendar,
   })
+  items.push({ path: '/notifications', label: '消息中心', icon: Bell })
   return items
 })
 
@@ -110,11 +114,15 @@ function handleCommand(command) {
   if (command === 'password') {
     openPasswordDialog()
   } else if (command === 'logout') {
+    notifications.reset()
     auth.logout()
     router.replace('/login')
     ElMessage.success('已退出登录')
   }
 }
+
+onMounted(() => notifications.startPolling(8000))
+onUnmounted(() => notifications.stopPolling())
 </script>
 
 <template>
@@ -140,7 +148,7 @@ function handleCommand(command) {
           <span>{{ item.label }}</span>
         </el-menu-item>
       </el-menu>
-      <div class="aside-footer">M1–M8 · 监测整改准入</div>
+      <div class="aside-footer">M1–M9 · 监测整改通知闭环</div>
     </el-aside>
 
     <el-container>
@@ -149,7 +157,24 @@ function handleCommand(command) {
           <span class="page-title">{{ pageTitle }}</span>
           <span class="header-sub">明安实验室安全行为智能监测系统</span>
         </div>
-        <el-dropdown trigger="click" @command="handleCommand">
+        <div class="header-actions">
+          <el-badge
+            :value="notifications.unreadCount"
+            :max="99"
+            :hidden="notifications.unreadCount === 0"
+            class="notice-badge"
+          >
+            <button
+              type="button"
+              class="notice-bell"
+              title="消息中心"
+              aria-label="消息中心"
+              @click="router.push('/notifications')"
+            >
+              <el-icon><Bell /></el-icon>
+            </button>
+          </el-badge>
+          <el-dropdown trigger="click" @command="handleCommand">
           <span class="user-entry">
             <el-avatar :size="30">{{ displayName.slice(0, 1) }}</el-avatar>
             <span class="user-name">{{ displayName }}</span>
@@ -168,7 +193,8 @@ function handleCommand(command) {
               </el-dropdown-item>
             </el-dropdown-menu>
           </template>
-        </el-dropdown>
+          </el-dropdown>
+        </div>
       </el-header>
 
       <el-main class="app-main">
@@ -216,3 +242,32 @@ function handleCommand(command) {
     </template>
   </el-dialog>
 </template>
+
+<style scoped>
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.notice-bell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(15, 42, 74, 0.08);
+  border-radius: 50%;
+  color: #4a5d78;
+  background: #fff;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+  font-size: 17px;
+}
+
+.notice-bell:hover {
+  color: #409eff;
+  border-color: rgba(64, 158, 255, 0.45);
+}
+</style>
