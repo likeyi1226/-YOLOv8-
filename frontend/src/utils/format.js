@@ -39,6 +39,23 @@ export const sourceLabels = {
   access: '准入异常',
 }
 
+export const rectificationStatusLabels = {
+  pending: '待处理',
+  processing: '处理中',
+  rectified: '已整改',
+  reviewed: '复核通过',
+}
+
+export const rectificationActionLabels = {
+  create: '创建整改单',
+  assign: '指派责任人',
+  update_deadline: '调整截止时间',
+  start: '开始处理',
+  rectify: '提交整改',
+  review_pass: '复核通过',
+  review_reject: '复核驳回',
+}
+
 export function formatTime(value) {
   if (!value) return '—'
   return String(value).replace('T', ' ').slice(0, 19)

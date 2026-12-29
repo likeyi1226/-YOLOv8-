@@ -10,6 +10,7 @@ from app.models import Camera, Lab, User, ViolationRecord
 from app.schemas.common import Page
 from app.schemas.violation import ViolationConfirm, ViolationIgnore, ViolationOut
 from app.services.permissions import ensure_lab_manageable, managed_lab_ids
+from app.services.rectifications import ensure_rectification_order
 
 router = APIRouter(prefix="/violations", tags=["违规记录"])
 
@@ -183,6 +184,7 @@ def confirm_violation(
     record.status = "confirmed"
     record.confirmed_by = current_user.id
     record.confirmed_at = datetime.now()
+    ensure_rectification_order(db, record, current_user.id)
     db.commit()
     db.refresh(record)
     return build_violation_out(db, record)

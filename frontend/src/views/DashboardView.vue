@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   Document,
+  DocumentChecked,
   OfficeBuilding,
   Setting,
   User,
@@ -18,7 +19,17 @@ const health = ref(null)
 const loadingHealth = ref(false)
 
 const quickCards = computed(() => {
-  if (!auth.canManageBaseConfig) return []
+  if (!auth.canManageBaseConfig) {
+    return [
+      {
+        title: '我的整改',
+        desc: '查看并处理分配给我的整改单',
+        path: '/rectifications',
+        icon: DocumentChecked,
+        color: '#2f9e44',
+      },
+    ]
+  }
   return [
     {
       title: auth.isAdmin ? '用户管理' : '用户查看',
@@ -55,6 +66,13 @@ const quickCards = computed(() => {
       icon: Document,
       color: '#f56c6c',
     },
+    {
+      title: '整改复查',
+      desc: '指派责任人、跟踪整改进度并复核闭环',
+      path: '/rectifications',
+      icon: DocumentChecked,
+      color: '#2f9e44',
+    },
   ]
 })
 
@@ -77,10 +95,10 @@ onMounted(loadHealth)
   <div class="page dashboard">
     <section class="welcome-banner">
       <div>
-        <p class="eyebrow">M1 工作台</p>
+        <p class="eyebrow">项目工作台</p>
         <h2>欢迎回来，{{ auth.user?.real_name || auth.user?.username }}</h2>
         <p class="welcome-desc">
-          当前角色：{{ roleLabels[auth.role] || auth.role }}。认证与基础配置模块已就绪，后续检测与管理模块将逐步开放。
+          当前角色：{{ roleLabels[auth.role] || auth.role }}。系统已开放实时监控、违规记录与整改复查，后续将接入积分、通知与报表。
         </p>
       </div>
       <div class="health-pill" :class="{ danger: !health && !loadingHealth }">
@@ -153,10 +171,13 @@ onMounted(loadHealth)
               危险区域入侵检测 + 实时监控（已完成）
             </el-timeline-item>
             <el-timeline-item timestamp="M5" type="primary">
-              抓拍取证 + 违规记录（当前）
+              抓拍取证 + 违规记录（已完成）
             </el-timeline-item>
-            <el-timeline-item timestamp="M6+" type="info">
-              整改闭环、积分与报表
+            <el-timeline-item timestamp="M6" type="primary">
+              整改复查闭环（当前）
+            </el-timeline-item>
+            <el-timeline-item timestamp="M7+" type="info">
+              安全积分、通知与报表
             </el-timeline-item>
           </el-timeline>
         </el-card>

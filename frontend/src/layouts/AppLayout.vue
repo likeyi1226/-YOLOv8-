@@ -5,6 +5,7 @@ import { ElMessage } from 'element-plus'
 import {
   ArrowDown,
   Document,
+  DocumentChecked,
   House,
   Lock,
   Monitor,
@@ -33,6 +34,11 @@ const menuItems = computed(() => {
       { path: '/violations', label: '违规记录', icon: Document },
     )
   }
+  items.push({
+    path: '/rectifications',
+    label: auth.role === 'student' ? '我的整改' : '整改复查',
+    icon: DocumentChecked,
+  })
   return items
 })
 
@@ -122,7 +128,7 @@ function handleCommand(command) {
           <span>{{ item.label }}</span>
         </el-menu-item>
       </el-menu>
-      <div class="aside-footer">M1–M5 · 监测与违规记录</div>
+      <div class="aside-footer">M1–M6 · 监测与整改闭环</div>
     </el-aside>
 
     <el-container>

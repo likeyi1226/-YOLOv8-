@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     storage_dir: Path = REPO_ROOT / "storage"
     internal_api_token: str = "lab-safety-internal-token"
+    rectification_deadline_days: int = 3
     sql_echo: bool = False
 
     @property
