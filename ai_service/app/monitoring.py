@@ -1,8 +1,10 @@
 """摄像头/视频实时监控会话：逐帧检测 + 规则引擎 + MJPEG 输出。"""
 from __future__ import annotations
 
+import json
 import threading
 import time
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -14,6 +16,7 @@ from app.detectors.pipeline import DetectionPipeline
 from app.rules.intrusion_rule import IntrusionRuleEngine
 from app.rules.ppe_rule import PPERuleEngine, RuleConfig
 from app.reporting import ViolationReporter
+from app.rules.access_rule import AccessRuleEngine
 from app.utils.annotate import annotate_frame, draw_danger_zone
 
 
@@ -24,6 +27,7 @@ class MonitorStartRequest(BaseModel):
     source_type: Literal["file", "rtsp"] = "file"
     loop: bool = True
     rule: dict[str, Any] = Field(default_factory=dict)
+    check_access: bool = False
 
 
 class MonitorStartResponse(BaseModel):
@@ -66,6 +70,13 @@ class MonitorSession:
         self._last_report_error: str | None = None
         self.ppe_engine = PPERuleEngine(self.config)
         self.intrusion_engine = IntrusionRuleEngine(self.config)
+        self.access_engine = (
+            AccessRuleEngine(self.config) if request.check_access else None
+        )
+        self._access_allowed = True
+        self._access_reason = ""
+        self._access_error: str | None = None
+        self._access_last_check = 0.0
         self._source = self._resolve_source()
 
         self._thread: threading.Thread | None = None
@@ -188,6 +199,12 @@ class MonitorSession:
     def _process_frame(self, frame, frame_index: int) -> None:
         import cv2
 
+        if (
+            self.access_engine is not None
+            and time.time() - self._access_last_check >= 1.0
+        ):
+            self._refresh_access_status()
+            self._access_last_check = time.time()
         raw_ok, raw_buffer = cv2.imencode(
             ".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 80]
         )
@@ -209,6 +226,12 @@ class MonitorSession:
                 result, frame_index=frame_index, timestamp=timestamp
             )
         )
+        if self.access_engine is not None:
+            new_events.extend(
+                self.access_engine.process_frame(
+                    result, frame_index=frame_index, timestamp=timestamp
+                )
+            )
         ok, buffer = cv2.imencode(
             ".jpg", annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 80]
         )
@@ -237,6 +260,36 @@ class MonitorSession:
             self._frame_count += 1
             self._last_frame_at = time.time()
             self._cond.notify_all()
+
+    def _refresh_access_status(self) -> None:
+        if self.access_engine is None:
+            return
+        if self.lab_id is None:
+            self._access_allowed = True
+            self._access_reason = "未提供实验室ID，暂不判定未登记进入"
+            self._access_error = None
+            self.access_engine.update_access(True)
+            return
+        url = (
+            f"{self.settings.backend_url}/api/v1/internal/labs/"
+            f"{self.lab_id}/access-status"
+        )
+        try:
+            request = urllib.request.Request(
+                url,
+                headers={"X-Internal-Token": self.settings.internal_api_token},
+            )
+            with urllib.request.urlopen(request, timeout=2) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            self._access_allowed = bool(payload.get("allowed", True))
+            self._access_reason = str(payload.get("reason", ""))
+            self._access_error = None
+        except Exception as exc:  # noqa: BLE001
+            # 查询失败时按“允许”处理，避免后端不可达导致误报
+            self._access_allowed = True
+            self._access_reason = "准入状态查询失败，暂不判定未登记进入"
+            self._access_error = str(exc)
+        self.access_engine.update_access(self._access_allowed)
 
     def wait_for_frame(
         self, last_version: int, timeout: float = 2.0
@@ -271,6 +324,9 @@ class MonitorSession:
             "event_count": self.event_count(),
             "report_errors": self._report_errors,
             "last_report_error": self._last_report_error,
+            "access_allowed": self._access_allowed,
+            "access_reason": self._access_reason,
+            "access_error": self._access_error,
             "error": self._error,
             "started_at": (
                 datetime.fromtimestamp(self._started_at).isoformat(timespec="seconds")

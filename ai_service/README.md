@@ -26,7 +26,8 @@ ai_service/
 │  ├─ rules/
 │  │  ├─ tracking.py          # 轻量 IoU 人员跟踪
 │  │  ├─ ppe_rule.py          # 穿戴违规规则引擎（连续帧/冷却/事件）
-│  │  └─ intrusion_rule.py    # 危险区域入侵规则引擎
+│  │  ├─ intrusion_rule.py    # 危险区域入侵规则引擎
+│  │  └─ access_rule.py       # 未登记进入规则引擎
 │  └─ utils/                  # 标注绘制、视频抽样分析
 ├─ dataset/data.yaml          # 10 类 PPE 数据配置（图片/标签不入库）
 ├─ models/                    # best.pt、yolov8n.pt 等权重（不入库）
@@ -159,6 +160,17 @@ python -m app.cli wear runs/demo/demo_input.mp4 --required-ppe goggles,glove --c
   - `POST /monitor/stop/{camera_id}`：停止监控
 - `stream_url` 为相对路径时，会依次尝试当前目录、仓库根目录、`ai_service/` 目录解析；本地演示视频放在 `storage/sample.mp4`。
 - 首次监控会懒加载两个模型，页面会显示“正在加载模型/连接视频流”；模型加载完成后本机实测约 10fps 运行。
+
+### 未登记进入检测（M8）
+
+- `POST /monitor/start` 支持 `check_access=true`；开启后 `MonitorSession` 约每秒查询后端内部接口
+  `GET /api/v1/internal/labs/{lab_id}/access-status`（需 `X-Internal-Token`）。
+- 当 `allowed=false`（实验室不在开放时段或当前没有有效预约）时，`AccessRuleEngine` 对人员框按
+  `confirm_frames` 做连续帧确认、按 `cooldown_sec` 冷却，产出 `violation_type=unauthorized_entry`、
+  `source=access` 的事件；事件沿用抓拍/上报流程，写入违规记录。
+- 准入状态查询失败时按“允许”处理（fail-open），避免后端不可达造成误报；错误写入
+  `/monitor/status/{id}` 的 `access_error`，状态中还会返回 `access_allowed`、`access_reason`。
+- 前端实时监控页调用 `/monitor/start` 时已传入 `check_access=true`，并在准入异常时显示预警提示。
 
 ## 抓拍与违规上报（M5）
 

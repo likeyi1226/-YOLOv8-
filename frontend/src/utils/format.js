@@ -56,6 +56,15 @@ export const rectificationActionLabels = {
   review_reject: '复核驳回',
 }
 
+export const accessStatusLabels = {
+  pending: '待审批',
+  approved: '已通过',
+  rejected: '已驳回',
+  cancelled: '已取消',
+  checked_in: '已签到',
+  checked_out: '已签退',
+}
+
 export function formatTime(value) {
   if (!value) return '—'
   return String(value).replace('T', ' ').slice(0, 19)

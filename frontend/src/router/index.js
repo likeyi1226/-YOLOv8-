@@ -73,6 +73,15 @@ const routes = [
           roles: ['admin', 'lab_admin', 'student'],
         },
       },
+      {
+        path: 'access',
+        name: 'access',
+        component: () => import('@/views/AccessView.vue'),
+        meta: {
+          title: '实验室准入',
+          roles: ['admin', 'lab_admin', 'student'],
+        },
+      },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/dashboard' },

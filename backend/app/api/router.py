@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    access_registrations,
     auth,
     cameras,
     health,
@@ -24,3 +25,4 @@ api_router.include_router(violations.router)
 api_router.include_router(internal.router)
 api_router.include_router(rectifications.router)
 api_router.include_router(points.router)
+api_router.include_router(access_registrations.router)

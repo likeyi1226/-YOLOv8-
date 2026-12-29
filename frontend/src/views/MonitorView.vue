@@ -158,6 +158,7 @@ async function startSelectedMonitor() {
       source_type: camera.source_type,
       loop: true,
       rule,
+      check_access: true,
     })
     currentSessionCameraId.value = camera.id
     monitorRunning.value = true
@@ -521,6 +522,14 @@ onBeforeUnmount(() => {
           <p class="video-hint">
             画面中的检测框和橙色多边形由 AI 服务实时绘制；编辑围栏后可立即生效。
           </p>
+          <el-alert
+            v-if="monitorRunning && status.access_allowed === false"
+            type="warning"
+            :closable="false"
+            show-icon
+            class="access-alert"
+            :title="`未登记进入预警：${status.access_reason || '当前没有有效的准入预约'}`"
+          />
         </el-card>
       </el-col>
 
@@ -826,6 +835,10 @@ onBeforeUnmount(() => {
   margin: 14px 0 0;
   color: #8a98ad;
   font-size: 12px;
+}
+
+.access-alert {
+  margin-top: 12px;
 }
 
 .side-card {

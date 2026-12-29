@@ -201,3 +201,41 @@ def test_monitor_start_rejects_missing_file():
     )
     with pytest.raises(FileNotFoundError):
         MonitorSession(request, pipeline=StubPipeline())
+
+
+def test_monitor_access_check_emits_unauthorized_entry(monkeypatch, tmp_path):
+    video_path = _make_video(tmp_path)
+    request = _request(video_path).model_copy(update={"check_access": True})
+
+    class FakeAccessResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return json.dumps(
+                {"allowed": False, "reason": "当前没有有效的准入预约"}
+            ).encode("utf-8")
+
+    monkeypatch.setattr(
+        urllib.request,
+        "urlopen",
+        lambda request, timeout=None: FakeAccessResponse(),
+    )
+    session = MonitorSession(request, pipeline=StubPipeline())
+    try:
+        session.start()
+        deadline = time.time() + 6
+        while session.event_count() == 0 and time.time() < deadline:
+            time.sleep(0.05)
+        assert session.event_count() >= 1
+        events = session.events()
+        assert events[0]["violation_type"] == "unauthorized_entry"
+        assert events[0]["source"] == "access"
+        status = session.status()
+        assert status["access_allowed"] is False
+        assert status["access_reason"] == "当前没有有效的准入预约"
+    finally:
+        session.stop()
