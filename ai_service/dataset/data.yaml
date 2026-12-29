@@ -1,0 +1,19 @@
+# YOLOv8 数据集配置
+# path 会在训练脚本启动时自动改写为当前数据集的绝对路径
+path: .
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 10
+names:
+  - glove
+  - goggles
+  - helmet
+  - mask
+  - no_glove
+  - no_goggles
+  - no_helmet
+  - no_mask
+  - no_shoes
+  - shoes

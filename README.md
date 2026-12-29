@@ -1,2 +1,113 @@
-# -YOLOv8-
-毕业设计
+# 基于YOLOv8的明安实验室安全行为智能监测系统的设计与实现
+
+本科毕业设计项目。系统以 YOLOv8 目标检测为核心，对实验室场景中的防护装备穿戴情况与危险区域入侵行为进行智能识别，并提供实验室准入登记、违规抓拍取证、整改复查闭环、人员安全积分、告警通知和统计分析报表等管理功能。
+
+- 题目：基于YOLOv8的明安实验室安全行为智能监测系统的设计与实现
+- 技术栈：Python · YOLOv8 (ultralytics) · OpenCV · FastAPI · MySQL · Vue 3
+
+## 当前进度
+
+- [x] 选题申报（题目、选题依据已通过；功能介绍已按要求改为 465 字 8 条）
+- [x] 数据集准备与训练链路验证（详见 `ai_service/`）
+- [x] **M0 项目骨架 + 数据库 + 初始化**
+- [ ] **M1 登录认证 + 基础配置** ← 下一步
+- [ ] M2 模型训练 + 推理封装
+- [ ] M3 穿戴违规检测
+- [ ] M4 入侵检测 + 实时监控
+- [ ] M5 抓拍取证 + 违规记录
+- [ ] M6 整改复查闭环
+- [ ] M7 人员安全积分
+- [ ] M8 实验室准入登记
+- [ ] M9 告警通知
+- [ ] M10 统计分析与报表
+- [ ] M11 系统测试、演示数据与交付
+- [ ] M12 论文与答辩
+
+## 目录结构
+
+```text
+lab-safety/
+├─ ai_service/              # AI 检测服务与模型训练脚本（M2 起）
+│  ├─ dataset/data.yaml    # YOLO 数据集配置（图片/标签不入库）
+│  ├─ models/              # 模型权重放这里（不入库）
+│  ├─ scripts/             # 数据准备、格式转换、训练脚本
+│  └─ README.md
+├─ backend/                # FastAPI 后端
+│  ├─ app/
+│  │  ├─ api/              # 路由
+│  │  ├─ core/             # 配置、安全
+│  │  ├─ db/               # 数据库会话
+│  │  ├─ models/           # SQLAlchemy ORM 模型
+│  │  └─ scripts/          # 种子数据等脚本
+│  ├─ tests/
+│  ├─ requirements.txt
+│  └─ .env.example
+├─ frontend/               # Vue 3 + Vite 管理端
+├─ database/init.sql       # MySQL 建库建表脚本
+├─ storage/                # 运行期文件（抓拍图、上传文件）
+└─ docs/
+```
+
+## 快速开始
+
+### 1. 准备 MySQL 数据库
+
+需要 MySQL 8.x。进入项目根目录，执行建库建表脚本：
+
+```bash
+mysql --default-character-set=utf8mb4 -u root -p -e "source database/init.sql"
+```
+
+然后创建应用账号（把密码换成你自己的）：
+
+```sql
+CREATE USER IF NOT EXISTS 'lab_user'@'localhost' IDENTIFIED BY 'lab_pass';
+CREATE USER IF NOT EXISTS 'lab_user'@'127.0.0.1' IDENTIFIED BY 'lab_pass';
+GRANT ALL PRIVILEGES ON lab_safety.* TO 'lab_user'@'localhost';
+GRANT ALL PRIVILEGES ON lab_safety.* TO 'lab_user'@'127.0.0.1';
+FLUSH PRIVILEGES;
+```
+
+### 2. 启动后端
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+# 编辑 .env，确认 DATABASE_URL 与上面的数据库账号一致
+python -m app.scripts.seed
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+- 健康检查：http://127.0.0.1:8000/api/v1/health
+- 接口文档：http://127.0.0.1:8000/docs
+
+### 3. 启动前端
+
+```powershell
+cd frontend
+pnpm install
+pnpm dev
+```
+
+打开 http://localhost:5173 ，首页会自动请求后端健康检查并显示连接状态。
+
+### 4. 演示账号（种子数据）
+
+| 用户名 | 密码 | 角色 |
+|---|---|---|
+| admin | admin123 | 系统管理员 |
+| labadmin | labadmin123 | 实验室管理员 |
+| student | student123 | 学生（李培强） |
+
+> 以上仅用于本地开发演示；M1 登录功能上线后请及时修改密码，生产环境不要使用默认口令。
+
+## AI 服务（M2 起完善）
+
+数据集与训练脚本已从原项目迁移到 `ai_service/`，详细说明见 `ai_service/README.md`。数据集图片、模型权重和训练产物不进入 Git，获取方式见该说明和原 README。
+
+## License
+
+本项目代码以 Unlicense 开源；数据集版权归原作者所有（Apache 2.0）。
