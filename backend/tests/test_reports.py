@@ -47,19 +47,22 @@ def _create_camera(client, admin_headers, lab_id=1, name="A301 入口摄像头")
 
 
 def _create_violation(
-    client, lab_id, camera_id, type="no_goggles", source="ppe"
+    client, lab_id, camera_id, type="no_goggles", source="ppe", remark=None
 ):
+    payload = {
+        "lab_id": lab_id,
+        "camera_id": camera_id,
+        "type": type,
+        "confidence": 0.88,
+        "source": source,
+        "snapshot_path": "snapshots/20261229/test.jpg",
+    }
+    if remark is not None:
+        payload["remark"] = remark
     response = client.post(
         "/api/v1/internal/violations",
         headers=INTERNAL_HEADERS,
-        json={
-            "lab_id": lab_id,
-            "camera_id": camera_id,
-            "type": type,
-            "confidence": 0.88,
-            "source": source,
-            "snapshot_path": "snapshots/20261229/test.jpg",
-        },
+        json=payload,
     )
     assert response.status_code == 201, response.text
     return response.json()
@@ -601,3 +604,39 @@ def test_report_exports_csv_xlsx_and_permissions(
     )
     assert labadmin_points.status_code == 200
     assert len(_csv_rows(labadmin_points)) == 3
+
+
+def test_export_sanitizes_spreadsheet_formula_cells(
+    client, seeded, admin_headers
+):
+    camera = _create_camera(client, admin_headers, 1, "A301 入口摄像头")
+    formula = '=HYPERLINK("http://example.com","click")'
+    violation = _create_violation(
+        client, 1, camera["id"], "no_goggles", remark=formula
+    )
+
+    csv_response = client.get(
+        "/api/v1/reports/export/violations", headers=admin_headers
+    )
+    assert csv_response.status_code == 200
+    csv_rows = _csv_rows(csv_response)
+    row = next(
+        item for item in csv_rows[1:] if item[0] == str(violation["id"])
+    )
+    assert row[12] == "'" + formula
+
+    xlsx_response = client.get(
+        "/api/v1/reports/export/violations",
+        headers=admin_headers,
+        params={"format": "xlsx"},
+    )
+    assert xlsx_response.status_code == 200
+    workbook = load_workbook(BytesIO(xlsx_response.content), read_only=True)
+    try:
+        values = list(workbook.active.iter_rows(values_only=True))
+    finally:
+        workbook.close()
+    xrow = next(
+        item for item in values[1:] if item[0] == violation["id"]
+    )
+    assert xrow[12] == "'" + formula

@@ -20,6 +20,34 @@ from app.rules.access_rule import AccessRuleEngine
 from app.utils.annotate import annotate_frame, draw_danger_zone
 
 
+_NETWORK_SOURCE_PREFIXES = (
+    "rtsp://",
+    "rtsps://",
+    "http://",
+    "https://",
+    "file://",
+)
+
+
+def validate_monitor_source(source_type: str, stream_url: str) -> None:
+    """启动会话前校验源类型和地址，避免本地文件误配 RTSP 时静默卡在重连。"""
+    url = (stream_url or "").strip()
+    if not url:
+        raise ValueError("视频源地址不能为空")
+    lowered = url.lower()
+    if source_type == "rtsp":
+        if not lowered.startswith(("rtsp://", "rtsps://")):
+            raise ValueError(
+                "源类型为 RTSP 时，视频源地址必须以 rtsp:// 或 rtsps:// 开头"
+            )
+        return
+    if lowered.startswith(_NETWORK_SOURCE_PREFIXES):
+        raise ValueError(
+            "本地视频源必须是本地文件路径，不能填写网络地址；"
+            "网络摄像头请将源类型改为 RTSP"
+        )
+
+
 class MonitorStartRequest(BaseModel):
     camera_id: int
     lab_id: int | None = None
@@ -53,6 +81,7 @@ class MonitorSession:
         self.stream_url = request.stream_url.strip()
         self.source_type = request.source_type
         self.loop = request.loop
+        validate_monitor_source(self.source_type, self.stream_url)
 
         rule_payload = dict(request.rule or {})
         if "id" not in rule_payload and "rule_id" in rule_payload:
@@ -165,6 +194,7 @@ class MonitorSession:
             if not capture.isOpened():
                 capture.release()
                 if reconnect:
+                    self._error = "RTSP 视频源连接失败，请检查地址、网络和摄像头状态"
                     self._stop_event.wait(2.0)
                     continue
                 raise RuntimeError(f"无法打开视频源: {self._source}")
@@ -177,6 +207,7 @@ class MonitorSession:
                     ok, frame = capture.read()
                     if not ok:
                         if reconnect:
+                            self._error = "RTSP 视频流中断，正在尝试重连"
                             break
                         if not self.loop:
                             return
@@ -253,6 +284,7 @@ class MonitorSession:
                 if len(self._events) > 500:
                     self._events = self._events[-500:]
         with self._cond:
+            self._error = None
             self._latest_jpeg = buffer.tobytes()
             if raw_ok:
                 self._latest_raw_jpeg = raw_buffer.tobytes()

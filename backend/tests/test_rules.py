@@ -17,7 +17,12 @@ def _create_camera(client, headers, lab_id, name="测试摄像头"):
     response = client.post(
         "/api/v1/cameras",
         headers=headers,
-        json={"lab_id": lab_id, "name": name, "source_type": "file"},
+        json={
+            "lab_id": lab_id,
+            "name": name,
+            "stream_url": "storage/sample.mp4",
+            "source_type": "file",
+        },
     )
     assert response.status_code == 201, response.text
     return response.json()

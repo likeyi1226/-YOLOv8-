@@ -4,8 +4,13 @@ from sqlalchemy.orm import Session
 
 from app.core.deps import require_roles
 from app.db.session import get_db
-from app.models import Camera, Lab, User
-from app.schemas.camera import CameraCreate, CameraOut, CameraUpdate
+from app.models import Camera, DetectRule, Lab, User
+from app.schemas.camera import (
+    CameraCreate,
+    CameraOut,
+    CameraUpdate,
+    validate_camera_source,
+)
 from app.schemas.common import Message, Page
 from app.services.permissions import ensure_lab_manageable, managed_lab_ids
 
@@ -74,6 +79,10 @@ def create_camera(
     current_user: User = Depends(require_roles("admin", "lab_admin")),
 ) -> CameraOut:
     lab = ensure_lab_manageable(db, current_user, payload.lab_id)
+    try:
+        validate_camera_source(payload.source_type, payload.stream_url)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     camera = Camera(**payload.model_dump())
     db.add(camera)
     db.commit()
@@ -95,6 +104,17 @@ def update_camera(
     data = payload.model_dump(exclude_unset=True)
     if data.get("lab_id") is not None and data["lab_id"] != camera.lab_id:
         ensure_lab_manageable(db, current_user, data["lab_id"])
+    new_source_type = data.get("source_type") or camera.source_type
+    new_stream_url = (
+        data["stream_url"]
+        if data.get("stream_url") is not None
+        else camera.stream_url
+    )
+    try:
+        validate_camera_source(new_source_type, new_stream_url)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    old_lab_id = camera.lab_id
     for field, value in data.items():
         if value is None and field in (
             "lab_id",
@@ -105,6 +125,13 @@ def update_camera(
         ):
             continue
         setattr(camera, field, value)
+    if camera.lab_id != old_lab_id:
+        # 摄像头迁移实验室时，跟随它的检测规则同步归属，避免规则与摄像头实验室不一致。
+        rules = db.scalars(
+            select(DetectRule).where(DetectRule.camera_id == camera.id)
+        ).all()
+        for rule in rules:
+            rule.lab_id = camera.lab_id
     db.commit()
     db.refresh(camera)
     row = db.execute(select(Lab.name).where(Lab.id == camera.lab_id)).first()

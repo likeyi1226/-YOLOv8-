@@ -98,6 +98,74 @@ def test_monitor_session_produces_frames_events_and_snapshot(tmp_path):
     assert session.running is False
 
 
+def test_monitor_rejects_source_type_mismatch():
+    with pytest.raises(ValueError, match="rtsp://"):
+        MonitorSession(
+            MonitorStartRequest(
+                camera_id=882,
+                stream_url="storage/sample.mp4",
+                source_type="rtsp",
+                rule=_rule(),
+            ),
+            pipeline=StubPipeline(),
+        )
+    with pytest.raises(ValueError):
+        MonitorSession(
+            MonitorStartRequest(
+                camera_id=883,
+                stream_url="rtsp://127.0.0.1:554/live",
+                source_type="file",
+                rule=_rule(),
+            ),
+            pipeline=StubPipeline(),
+        )
+    with pytest.raises(ValueError, match="不能为空"):
+        MonitorSession(
+            MonitorStartRequest(
+                camera_id=884,
+                stream_url="   ",
+                source_type="file",
+                rule=_rule(),
+            ),
+            pipeline=StubPipeline(),
+        )
+
+
+def test_monitor_rtsp_connection_failure_is_reported(monkeypatch):
+    class FailingCapture:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def isOpened(self):
+            return False
+
+        def release(self):
+            pass
+
+    monkeypatch.setattr(cv2, "VideoCapture", FailingCapture)
+    request = MonitorStartRequest(
+        camera_id=885,
+        stream_url="rtsp://user:secret@127.0.0.1:554/live",
+        source_type="rtsp",
+        rule=_rule(),
+    )
+    session = MonitorSession(request, pipeline=StubPipeline())
+    try:
+        session.start()
+        deadline = time.time() + 3
+        while time.time() < deadline and not session.status().get("error"):
+            time.sleep(0.05)
+        status = session.status()
+        assert status["error"] is not None
+        assert "RTSP" in status["error"]
+        # 错误信息不能泄露 RTSP 地址中的用户名/密码
+        assert "secret" not in status["error"]
+        assert "127.0.0.1" not in status["error"]
+        assert status["running"] is True
+    finally:
+        session.stop()
+
+
 def test_monitor_session_saves_snapshot_and_reports(monkeypatch, tmp_path):
     video_path = _make_video(tmp_path)
     stub = StubPipeline()

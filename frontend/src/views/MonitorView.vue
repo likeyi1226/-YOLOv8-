@@ -65,6 +65,7 @@ const streamLoaded = ref(false)
 const currentSessionCameraId = ref(null)
 let pollTimer = null
 let pollBusy = false
+let lastStatusError = ''
 
 function stopPolling() {
   if (pollTimer) {
@@ -84,7 +85,14 @@ async function pollMonitor() {
     ])
     status.value = statusRes.data
     events.value = eventsRes.data.events || []
-    if (statusRes.data.error) monitorError.value = statusRes.data.error
+    const statusError = statusRes.data.error || ''
+    if (statusError) {
+      monitorError.value = statusError
+    } else if (lastStatusError && monitorError.value === lastStatusError) {
+      // RTSP 重连成功、状态错误已清除时，同步清除之前的告警
+      monitorError.value = ''
+    }
+    lastStatusError = statusError
     if (statusRes.data.exists && !statusRes.data.running) {
       monitorRunning.value = false
       stopPolling()
@@ -121,6 +129,8 @@ async function stopCurrentMonitor() {
   streamUrl.value = ''
   streamLoaded.value = false
   monitorRunning.value = false
+  monitorError.value = ''
+  lastStatusError = ''
   resetStatus()
   if (cameraId !== null) {
     try {
@@ -136,6 +146,7 @@ function resetMonitorState() {
   streamLoaded.value = false
   monitorRunning.value = false
   monitorError.value = ''
+  lastStatusError = ''
   resetStatus()
 }
 

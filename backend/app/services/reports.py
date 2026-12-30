@@ -664,11 +664,24 @@ def build_point_export_rows(
     return POINT_EXPORT_HEADERS, rows
 
 
+_FORMULA_TRIGGER_CHARS = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _sanitize_export_value(value):
+    """避免用户填写的内容在 CSV/XLSX 中被电子表格软件当作公式执行。"""
+    if isinstance(value, str):
+        if value.lstrip()[:1] in _FORMULA_TRIGGER_CHARS:
+            return "'" + value
+    return value
+
+
 def _csv_bytes(headers: list[str], rows: list[list]) -> bytes:
     buffer = StringIO()
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(headers)
-    writer.writerows(rows)
+    writer.writerows(
+        [_sanitize_export_value(value) for value in row] for row in rows
+    )
     return ("\ufeff" + buffer.getvalue()).encode("utf-8")
 
 
@@ -688,7 +701,12 @@ def _xlsx_bytes(headers: list[str], rows: list[list]) -> bytes:
     for cell in sheet[1]:
         cell.font = Font(bold=True)
     for row in rows:
-        sheet.append(["" if value is None else value for value in row])
+        sheet.append(
+            [
+                "" if value is None else _sanitize_export_value(value)
+                for value in row
+            ]
+        )
     sheet.freeze_panes = "A2"
     for column_cells in sheet.columns:
         max_length = 0

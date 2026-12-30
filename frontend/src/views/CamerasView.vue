@@ -41,10 +41,42 @@ const form = reactive({
   source_type: 'file',
   status: 'active',
 })
+
+function validateStreamUrl(_rule, value, callback) {
+  const url = String(value || '').trim()
+  if (!url) {
+    callback(new Error('请输入视频源地址'))
+    return
+  }
+  if (form.source_type === 'rtsp') {
+    if (!/^rtsps?:\/\//i.test(url)) {
+      callback(new Error('RTSP 源地址必须以 rtsp:// 或 rtsps:// 开头'))
+      return
+    }
+  } else if (/^(rtsp|rtsps|https?|file):\/\//i.test(url)) {
+    callback(
+      new Error(
+        '本地视频请填写本地路径，如 storage/sample.mp4；网络摄像头请将源类型改为 RTSP',
+      ),
+    )
+    return
+  }
+  callback()
+}
+
 const formRules = {
   lab_id: [{ required: true, message: '请选择所属实验室', trigger: 'change' }],
   name: [{ required: true, message: '请输入摄像头名称', trigger: 'blur' }],
-  stream_url: [{ required: true, message: '请输入视频源地址', trigger: 'blur' }],
+  stream_url: [
+    { validator: validateStreamUrl, trigger: ['blur', 'change'] },
+  ],
+}
+
+function handleSourceTypeChange() {
+  nextTick(() => {
+    const validation = formRef.value?.validateField?.('stream_url')
+    if (validation?.catch) validation.catch(() => {})
+  })
 }
 
 async function loadLabs() {
@@ -304,7 +336,10 @@ onMounted(async () => {
           <el-input v-model="form.name" placeholder="例如：A301 入口摄像头" />
         </el-form-item>
         <el-form-item label="源类型" prop="source_type">
-          <el-radio-group v-model="form.source_type">
+          <el-radio-group
+            v-model="form.source_type"
+            @change="handleSourceTypeChange"
+          >
             <el-radio value="file">本地视频文件</el-radio>
             <el-radio value="rtsp">RTSP 摄像头</el-radio>
           </el-radio-group>
@@ -318,6 +353,10 @@ onMounted(async () => {
                 : '例如：storage/sample.mp4'
             "
           />
+          <div class="source-hint">
+            本地视频填写项目内相对路径或本机路径；RTSP 必须填写 rtsp:// 或
+            rtsps:// 地址。
+          </div>
         </el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">
@@ -333,3 +372,12 @@ onMounted(async () => {
     </el-dialog>
   </div>
 </template>
+
+<style scoped>
+.source-hint {
+  margin-top: 4px;
+  color: #8a98ad;
+  font-size: 12px;
+  line-height: 1.6;
+}
+</style>
