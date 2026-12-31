@@ -30,7 +30,7 @@ def test_seed_demo_creates_dataset_and_is_idempotent():
         "rectification_orders": 3,
         "rectification_logs": 9,
         "point_logs": 4,
-        "notifications": 16,
+        "notifications": 19,
         "access_registrations": 2,
     }
 
@@ -83,6 +83,7 @@ def test_seed_demo_creates_dataset_and_is_idempotent():
         titles = {notice.title for notice in notifications}
         assert {
             "违规确认通知",
+            "违规告警：待跟进整改",
             "新的整改任务",
             "整改已开始处理",
             "整改待复核",
@@ -104,6 +105,6 @@ def test_seed_demo_creates_dataset_and_is_idempotent():
         again = seed_demo_database(db)
     assert all(value == 0 for value in again.values())
     with SessionLocal() as db:
-        assert db.scalar(select(func.count()).select_from(Notification)) == 16
+        assert db.scalar(select(func.count()).select_from(Notification)) == 19
         assert db.scalar(select(func.count()).select_from(ViolationRecord)) == 7
         assert db.scalar(select(func.count()).select_from(RectificationOrder)) == 3

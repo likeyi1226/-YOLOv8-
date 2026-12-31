@@ -111,6 +111,12 @@ def test_notification_lifecycle_and_read_state(
     assert _unread(client, student_headers) == 2
     # 违规确认由管理员操作，不通知管理员自己
     assert _unread(client, admin_headers) == 0
+    # 实验室管理员收到违规告警与待跟进整改提醒
+    labadmin_list = _list(client, labadmin_headers)
+    assert labadmin_list["total"] == 1
+    assert labadmin_list["items"][0]["title"] == "违规告警：待跟进整改"
+    assert "整改单" in labadmin_list["items"][0]["content"]
+    assert _unread(client, labadmin_headers) == 1
 
     order = client.get(
         "/api/v1/rectifications", headers=student_headers

@@ -39,6 +39,35 @@ class Settings(BaseSettings):
         return [item.strip() for item in self.cors_origins.split(",") if item.strip()]
 
 
+INSECURE_JWT_SECRETS = {
+    "change-me-in-production",
+    "replace-with-a-long-random-string",
+}
+INSECURE_INTERNAL_TOKENS = {
+    "lab-safety-internal-token",
+    "change-me-in-production",
+}
+
+
+def validate_runtime_settings(settings: Settings) -> None:
+    """生产环境禁止使用示例密钥，避免 JWT 伪造和内部接口被冒用。"""
+    if settings.environment.strip().lower() in {"development", "test"}:
+        return
+    problems: list[str] = []
+    if (
+        settings.jwt_secret_key in INSECURE_JWT_SECRETS
+        or len(settings.jwt_secret_key) < 32
+    ):
+        problems.append("JWT_SECRET_KEY 必须设置为至少 32 位的随机字符串")
+    if (
+        settings.internal_api_token in INSECURE_INTERNAL_TOKENS
+        or len(settings.internal_api_token) < 16
+    ):
+        problems.append("INTERNAL_API_TOKEN 必须设置为至少 16 位的随机字符串")
+    if problems:
+        raise RuntimeError("生产环境配置不安全：" + "；".join(problems))
+
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()

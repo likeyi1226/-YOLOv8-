@@ -301,3 +301,59 @@ def test_internal_access_status(
     checked_out_status = client.get(status_url, headers=INTERNAL_HEADERS).json()
     assert checked_out_status["allowed"] is False
     assert checked_out_status["valid_registration_count"] == 0
+
+
+def test_disabled_lab_blocks_approval_checkin_and_access_status(
+    client, seeded, admin_headers, student_headers
+):
+    # 先通过再停用：停用后不能签到，内部准入状态也必须为不允许
+    lab = _create_lab(client, admin_headers, "待停用测试实验室")
+    status_url = f"/api/v1/internal/labs/{lab['id']}/access-status"
+    created = _apply(
+        client, student_headers, lab_id=lab["id"], purpose="停用前已通过"
+    )
+    assert created.status_code == 201
+    record_id = created.json()["id"]
+    _approve(client, admin_headers, record_id)
+    assert (
+        client.delete(f"/api/v1/labs/{lab['id']}", headers=admin_headers).status_code
+        == 200
+    )
+    checkin = client.post(
+        f"/api/v1/access-registrations/{record_id}/checkin",
+        headers=student_headers,
+    )
+    assert checkin.status_code == 400
+    assert "未启用" in checkin.json()["detail"]
+    status = client.get(status_url, headers=INTERNAL_HEADERS).json()
+    assert status["allowed"] is False
+    assert status["lab_open"] is False
+    assert "未启用" in status["reason"]
+
+    # 停用后的待审批申请不能通过，但驳回仍然允许
+    lab2 = _create_lab(client, admin_headers, "待停用测试实验室2")
+    pending = _apply(
+        client, student_headers, lab_id=lab2["id"], purpose="停用后审批"
+    )
+    assert pending.status_code == 201
+    pending_id = pending.json()["id"]
+    assert (
+        client.delete(
+            f"/api/v1/labs/{lab2['id']}", headers=admin_headers
+        ).status_code
+        == 200
+    )
+    approve = client.post(
+        f"/api/v1/access-registrations/{pending_id}/review",
+        headers=admin_headers,
+        json={"approved": True},
+    )
+    assert approve.status_code == 400
+    assert "未启用" in approve.json()["detail"]
+    reject = client.post(
+        f"/api/v1/access-registrations/{pending_id}/review",
+        headers=admin_headers,
+        json={"approved": False},
+    )
+    assert reject.status_code == 200
+    assert reject.json()["status"] == "rejected"

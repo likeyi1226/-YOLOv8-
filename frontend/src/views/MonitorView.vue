@@ -153,6 +153,10 @@ function resetMonitorState() {
 async function startSelectedMonitor() {
   const camera = selectedCamera.value
   if (!camera) return
+  if (camera.status !== 'active') {
+    monitorError.value = '该摄像头已停用，不能启动监控'
+    return
+  }
   const rule = selectedRule.value
   if (!rule) {
     monitorError.value = '该摄像头还没有检测规则，请先到“检测规则”页面配置并保存。'
@@ -223,7 +227,9 @@ async function loadData() {
       listCameras({ page: 1, page_size: 200 }),
       listRules({ page: 1, page_size: 200 }),
     ])
-    cameras.value = cameraRes.data.items
+    cameras.value = cameraRes.data.items.filter(
+      (camera) => camera.status === 'active',
+    )
     rules.value = ruleRes.data.items
     if (!cameras.value.some((camera) => camera.id === selectedCameraId.value)) {
       const preferred =

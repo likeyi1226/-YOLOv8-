@@ -117,8 +117,9 @@ def notify_violation_confirmed(
     order: RectificationOrder,
     *,
     deducted_points: int = 0,
+    actor_id: int | None = None,
 ) -> None:
-    """违规确认并绑定责任人后，通知责任人。"""
+    """违规确认并绑定责任人后，通知责任人并提醒实验室管理员跟进。"""
     if violation.user_id is None:
         return
     lab = db.get(Lab, violation.lab_id)
@@ -149,6 +150,23 @@ def notify_violation_confirmed(
         ),
         type="rectification",
         biz_id=f"rectification:{order.id}",
+    )
+    assignee = db.get(User, violation.user_id)
+    assignee_name = (
+        (assignee.real_name or assignee.username) if assignee else "责任人"
+    )
+    notify_lab_managers(
+        db,
+        violation.lab_id,
+        title="违规告警：待跟进整改",
+        content=(
+            f"实验室「{lab_name}」新增已确认违规（违规#{violation.id}，{label}），"
+            f"责任人：{assignee_name}，已自动生成整改单 {order.order_no}，"
+            "请及时跟进整改与复核。"
+        ),
+        type="violation",
+        biz_id=f"violation:{violation.id}",
+        exclude_user_id=actor_id,
     )
 
 

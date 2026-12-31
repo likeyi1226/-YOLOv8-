@@ -240,6 +240,7 @@ def _confirm_demo_violation(
         violation,
         order,
         deducted_points=abs(point_log.change_value) if point_log else 0,
+        actor_id=admin.id,
     )
     db.flush()
     return order

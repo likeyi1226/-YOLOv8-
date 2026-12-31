@@ -392,6 +392,10 @@ onMounted(async () => {
             </el-checkbox>
           </el-checkbox-group>
         </el-form-item>
+        <div class="ppe-hint">
+          <strong>模型提示：</strong>
+          当前 PPE 模型对护目镜、手套相关类别效果较好；实验服（coat）暂无训练数据，安全帽、口罩、防护鞋等类别效果有限，演示时建议优先启用护目镜和手套。
+        </div>
         <el-row :gutter="14">
           <el-col :span="8">
             <el-form-item label="置信度阈值">
@@ -462,5 +466,15 @@ onMounted(async () => {
   color: #8a98ad;
   font-size: 12px;
   line-height: 1.5;
+}
+
+.ppe-hint {
+  margin: -6px 0 14px 100px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: #8a6d3b;
+  background: #fdf6ec;
+  font-size: 12px;
+  line-height: 1.6;
 }
 </style>

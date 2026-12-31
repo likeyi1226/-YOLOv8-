@@ -170,6 +170,11 @@ def review_access_registration(
     ensure_lab_manageable(db, current_user, record.lab_id)
     if record.status != "pending":
         raise HTTPException(status_code=400, detail="该申请已经处理过")
+    lab = db.get(Lab, record.lab_id)
+    if payload.approved and (lab is None or lab.status != "active"):
+        raise HTTPException(
+            status_code=400, detail="实验室当前未启用，不能通过准入申请"
+        )
     record.status = "approved" if payload.approved else "rejected"
     record.approver_id = current_user.id
     record.approved_at = datetime.now()
@@ -214,6 +219,9 @@ def checkin_access_registration(
         raise HTTPException(status_code=403, detail="无权操作该准入申请")
     if record.status != "approved":
         raise HTTPException(status_code=400, detail="只有已通过的预约可以签到")
+    lab = db.get(Lab, record.lab_id)
+    if lab is None or lab.status != "active":
+        raise HTTPException(status_code=400, detail="实验室当前未启用，不能签到")
     now = datetime.now()
     if not (record.start_time <= now <= record.end_time):
         raise HTTPException(status_code=400, detail="不在有效预约时段内")

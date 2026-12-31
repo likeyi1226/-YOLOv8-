@@ -79,7 +79,9 @@ def get_access_status(
         raise HTTPException(status_code=404, detail="实验室不存在")
     now = datetime.now()
     now_time = now.time()
-    if lab.open_start <= lab.open_end:
+    if lab.status != "active":
+        lab_open = False
+    elif lab.open_start <= lab.open_end:
         lab_open = lab.open_start <= now_time <= lab.open_end
     else:
         lab_open = now_time >= lab.open_start or now_time <= lab.open_end
@@ -99,7 +101,9 @@ def get_access_status(
         )
     ) or 0
     allowed = bool(lab_open and valid_count > 0)
-    if not lab_open:
+    if lab.status != "active":
+        reason = "实验室当前未启用"
+    elif not lab_open:
         reason = "实验室当前不在开放时段"
     elif valid_count == 0:
         reason = "当前没有有效的准入预约"

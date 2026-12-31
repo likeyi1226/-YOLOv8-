@@ -212,6 +212,7 @@ def confirm_violation(
             record,
             order,
             deducted_points=abs(point_log.change_value) if point_log else 0,
+            actor_id=current_user.id,
         )
     db.commit()
     db.refresh(record)
